@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Games</title>
+<meta name="description" content="Card games, puzzles, quizzes and quieter pastimes.">
+<meta name="theme-color" content="#f7f1e5">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Games">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header id="bar" hidden>
+    <button id="home" class="btn btn-quiet" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.500 7.200M6 9.500V20h12V9.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>All games</span>
+    </button>
+    <h1 id="say" aria-live="polite"></h1>
+    <button id="next" class="btn btn-main" type="button"></button>
+  </header>
+  <main id="stage"></main>
+</div>
+<!-- Plain scripts (no modules) so the app also opens by double-clicking index.html -->
+<script src="js/content.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/drawings.js"></script>
+<script src="js/plates.js"></script>
+<script src="js/core.js"></script>
+<script src="js/games/sudoku.js"></script>
+<script src="js/games/jigsaw.js"></script>
+<script src="js/games/patience.js"></script>
+<script src="js/games/fruit.js"></script>
+<script src="js/games/search.js"></script>
+<script src="js/games/quiz.js"></script>
+<script src="js/games/draughts.js"></script>
+<script src="js/games/pairs.js"></script>
+<script src="js/games/bubbles.js"></script>
+<script src="js/games/sayings.js"></script>
+<script src="js/games/puzzle.js"></script>
+<script src="js/games/sort.js"></script>
+<script src="js/games/paint.js"></script>
+<script src="js/games/tunes.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
