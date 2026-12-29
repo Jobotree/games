@@ -1,6 +1,6 @@
 /* Keeps the whole app on the iPad so it opens with no internet.
    VERSION is set by `npm run stamp`; run that after changing any file. */
-const VERSION = 'ipad-games-19d71623f6';
+const VERSION = 'ipad-games-8cfc20939d';
 /* Named after this folder too, so another app on the same website is left alone. */
 const OWN = 'ipad-games ' + new URL('./', self.location).pathname + ' ', CACHE = OWN + VERSION;
 const ART = ['haywain', 'poppies', 'sunflowers', 'bridge', 'adresse', 'regatta', 'parasol', 'boating', 'blossom', 'bedroom', 'cliffs', 'planes', 'antibes', 'roses', 'seine', 'hunters', 'venice', 'starry', 'derby', 'moulin', 'jatte', 'montmartre', 'ramsgate', 'wivenhoe'];

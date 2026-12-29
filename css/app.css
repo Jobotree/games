@@ -184,9 +184,9 @@ svg, img { display: block; pointer-events: none; }
 
 /* ---------- the bigger games: shared pieces ---------- */
 .table { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; width: 100%; height: 100%; }
-.table.is-side { flex-direction: row; gap: 28px; }
+.table.is-side { flex-direction: row; gap: 22px; }
 .panel { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; }
-.is-side > .panel { flex-direction: column; flex-wrap: nowrap; gap: 20px; flex: none; }
+.is-side > .panel { flex-direction: column; flex-wrap: nowrap; gap: 16px; flex: none; align-self: center; background: var(--paper); border-radius: 22px; box-shadow: 0 0 0 2px var(--line), var(--shade); padding: 16px 18px; }
 .panel p, .panel ul { margin: 0; padding: 0; list-style: none; text-align: center; }
 .panel .level { font-weight: 700; font-size: 32px; line-height: 1.15; color: var(--green); }
 .panel .label { font-size: 26px; line-height: 1; }
