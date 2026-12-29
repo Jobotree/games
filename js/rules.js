@@ -274,6 +274,7 @@ window.RULES = (function () {
   /* ---------- Word Search ---------- */
   const words = (function () {
     const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]];
+    const FILLER = 'AABCDEEFGHIIKLLMNNOOPRRSSTTUWY';
     const AVOID = /ARSE|ASS|BUM|CRAP|COCK|CUM|CUNT|DICK|DAMN|DIE|DEAD|FAG|FART|FAT|FUC|KILL|NIG|PISS|POO|PRICK|RAPE|SEX|SHAG|SHIT|SLAG|SLUT|TIT|TWAT|UGLY|WANK|WEE|HELL|DEMENT/;
     const line = (n, a, b) => {
       const ax = a % n, ay = Math.floor(a / n), dx = (b % n) - ax, dy = Math.floor(b / n) - ay, k = Math.max(Math.abs(dx), Math.abs(dy));
@@ -282,22 +283,22 @@ window.RULES = (function () {
     };
     const rows = (n, cells) => { const out = []; for (let i = 0; i < n * n; i++) DIRS.forEach(([dx, dy]) => { let s = '', x = i % n, y = Math.floor(i / n); for (let k = 0; k < 6 && x >= 0 && y >= 0 && x < n && y < n; k++, x += dx, y += dy) s += cells[y * n + x]; out.push(s); }); return out.join(' '); };
     function make(list, n, dirs) {
-      for (let t = 0; t < 400; t++) {
-        const cells = Array(n * n).fill(''), spots = [];
+      for (let t = 0; t < 700; t++) {
+        const cells = Array(n * n).fill('');
         const all = list.slice().sort((a, b) => b.length - a.length).every((w) => {
-          for (let k = 0; k < 120; k++) {
+          for (let k = 0; k < 220; k++) {
             const [dx, dy] = DIRS[rand(dirs)], x = rand(n), y = rand(n), ex = x + dx * (w.length - 1), ey = y + dy * (w.length - 1);
             if (ex < 0 || ey < 0 || ex >= n || ey >= n) continue;
             const spot = line(n, y * n + x, ey * n + ex);
             if (!spot.every((c, i) => !cells[c] || cells[c] === w[i])) continue;
-            spot.forEach((c, i) => { cells[c] = w[i]; }); spots.push(spot); return true;
+            spot.forEach((c, i) => { cells[c] = w[i]; }); return true;
           }
           return false;
         });
         if (!all) continue;
         const text = list.join(' ');
         for (let k = 0; k < 40; k++) {
-          const full = cells.map((c) => c || 'AABCDEEFGHIIKLLMNNOOPRRSSTTUWY'[rand(30)]);
+          const full = cells.map((c) => c || FILLER[rand(FILLER.length)]);
           const seen = rows(n, full).split(' ').some((s) => { const m = s.match(AVOID); return m && !text.includes(m[0]); });
           if (!seen) return full.join('');
         }
@@ -368,7 +369,7 @@ window.RULES = (function () {
       return best;
     }
     const clash = (g, i) => !!g[i] && PEERS[i].some((j) => g[j] === g[i]);
-    const CLUES = [40, 38, 36, 34, 33, 32, 30, 29, 28];
+    const CLUES = [44, 42, 40, 38, 36, 34, 32, 30, 28];
     return { UNITS, PEERS, CLUES, certain, solve, make, clash };
   })();
 
@@ -392,5 +393,225 @@ window.RULES = (function () {
     return { outline, cut };
   })();
 
-  return { patience, draughts, tiles, fruit, words, sudoku, jigsaw, whole };
+  /* ---------- Screws & Plates ----------
+     Small plates drop into a flower bed. A plate fits a column when it can
+     rest with its bottom edge inside the bed and no cell overlaps another
+     plate or a stone. Levels are checked so every plate has a home. */
+  const screws = (function () {
+    /* cell offsets from the plate's top-left cell; w and h are the bounding box */
+    const SHAPES = [
+      { cells: [[0, 0]], w: 1, h: 1 },
+      { cells: [[0, 0], [1, 0]], w: 2, h: 1 },
+      { cells: [[0, 0], [0, 1]], w: 1, h: 2 },
+      { cells: [[0, 0], [1, 0], [2, 0]], w: 3, h: 1 },
+      { cells: [[0, 0], [1, 0], [0, 1], [1, 1]], w: 2, h: 2 },
+      { cells: [[0, 0], [0, 1], [1, 1]], w: 2, h: 2 }
+    ];
+    const SCREWS = [1, 2, 2, 3, 3, 3]; /* decorative screw heads, one per corner cell */
+    /* Width, bed depth, plate count, stone count, shape count, occupied cells. */
+    const STEPS = [
+      [4, 2, 3, 0, 2, 4],
+      [4, 2, 4, 0, 2, 6],
+      [5, 2, 4, 0, 3, 7],
+      [5, 2, 5, 0, 4, 8],
+      [5, 3, 6, 0, 5, 11],
+      [5, 3, 6, 1, 6, 12],
+      [6, 3, 7, 1, 6, 14],
+      [6, 3, 8, 2, 6, 14],
+      [7, 3, 8, 2, 6, 16],
+      [7, 3, 9, 3, 6, 16],
+      [7, 3, 9, 4, 6, 16]
+    ];
+    const step = (n) => STEPS[Math.min(Math.max(1, n), STEPS.length) - 1];
+    function spec(n) {
+      const [cols, bed, plates, stones, shapes] = step(n);
+      return { cols, rows: bed + 4, bed, plates, stones, shapes };
+    }
+    /* lowest y at which the shape fits in `col`, or -1 if it cannot fit */
+    function landY(occ, sh, col, rows, cols) {
+      for (let y = rows - sh.h; y >= 0; y--) {
+        let fits = true;
+        for (let k = 0; k < sh.cells.length; k++) {
+          const x = col + sh.cells[k][0], yy = y + sh.cells[k][1];
+          if (yy >= rows || x >= cols || occ[yy * cols + x]) { fits = false; break; }
+        }
+        if (fits) return y;
+      }
+      return -1;
+    }
+    /* true when the plate can rest in this column with its bottom in the bed */
+    function rests(occ, sh, col, s) {
+      const y = landY(occ, sh, col, s.rows, s.cols);
+      return y >= 0 && y + sh.h - 1 >= s.rows - s.bed;
+    }
+    function packs(s, stones, plates) {
+      for (let t = 0; t < 80; t++) {
+        const occ = new Array(s.cols * s.rows).fill(false);
+        stones.forEach((i) => { occ[i] = true; });
+        let ok = true;
+        for (const pi of shuffle(plates.map((_, i) => i))) {
+          const sh = SHAPES[plates[pi]], cols = [];
+          for (let c = 0; c + sh.w <= s.cols; c++) if (landY(occ, sh, c, s.rows, s.cols) >= s.rows - s.bed) cols.push(c);
+          if (!cols.length) { ok = false; break; }
+          const c = cols[rand(cols.length)], y = landY(occ, sh, c, s.rows, s.cols);
+          sh.cells.forEach(([dx, dy]) => { occ[(y + dy) * s.cols + c + dx] = true; });
+        }
+        if (ok) return true;
+      }
+      return false;
+    }
+    function level(n) {
+      const s = spec(n), min = step(n)[5], max = Math.min(min + 1, s.cols * s.bed - s.stones);
+      const bottom = Array.from({ length: s.cols }, (_, i) => (s.rows - 1) * s.cols + i);
+      for (let t = 0; t < 160; t++) {
+        const plates = Array.from({ length: s.plates }, () => rand(s.shapes));
+        const occupied = plates.reduce((sum, i) => sum + SHAPES[i].cells.length, 0);
+        if (occupied < min || occupied > max || new Set(plates).size < Math.min(3, s.shapes)) continue;
+        const stones = shuffle(bottom).slice(0, s.stones);
+        if (packs(s, stones, plates)) return { cols: s.cols, rows: s.rows, bed: s.bed, stones, plates };
+      }
+      /* With the stones at one end, each row has room for side-by-side plates.
+         Set those down first, then use single squares in the remaining gaps. */
+      const pairSlots = Math.floor((s.cols - s.stones) / 2) + (s.bed - 1) * Math.floor(s.cols / 2);
+      const pairs = Math.min(min - s.plates, pairSlots);
+      return { cols: s.cols, rows: s.rows, bed: s.bed, stones: bottom.slice(0, s.stones), plates: Array.from({ length: s.plates }, (_, i) => i < pairs ? 1 : 0) };
+    }
+    return { SHAPES, SCREWS, spec, landY, rests, level };
+  })();
+
+  /* ---------- Colour Connect ----------
+     Join each pair of dots with a path that does not cross another path.
+     Levels are checked so a set of non-crossing paths always exists. */
+  const connect = (function () {
+    /* colour is never the only clue: each pair also has its own symbol */
+    const KINDS = [
+      { name: 'blue', ink: '--blue', symbol: 'star' },
+      { name: 'amber', ink: '--amber', symbol: 'sun' },
+      { name: 'rose', ink: '--rose', symbol: 'heart' },
+      { name: 'green', ink: '--green', symbol: 'leaf' },
+      { name: 'gold', ink: '--gold', symbol: 'flower' },
+      { name: 'plum', ink: '--plum', symbol: 'moon' }
+    ];
+    /* Grid side, number of pairs, and target for path length plus bends. */
+    const STEPS = [[3, 3, 5], [3, 3, 8], [4, 3, 10], [4, 3, 12], [4, 4, 14], [4, 4, 16],
+      [5, 4, 19], [5, 5, 22], [5, 5, 25], [6, 5, 27], [6, 6, 30], [6, 6, 33]];
+    const step = (n) => STEPS[Math.min(Math.max(1, n), STEPS.length) - 1];
+    function spec(n) { const [side, pairs] = step(n); return { n: side, pairs }; }
+    function place(n, count) {
+      const cells = shuffle(Array.from({ length: n * n }, (_, i) => i)).slice(0, count * 2), pairs = [];
+      for (let i = 0; i < count; i++) pairs.push([cells[2 * i], cells[2 * i + 1]]);
+      return pairs;
+    }
+    /* shortest free path from a to b, avoiding cells already used */
+    function road(n, a, b, used) {
+      const prev = new Map([[a, null]]), q = [a];
+      while (q.length) {
+        const c = q.shift();
+        if (c === b) { const path = []; let x = b; while (x !== null) { path.push(x); x = prev.get(x); } return path.reverse(); }
+        const x = c % n, y = (c / n) | 0;
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= n || ny >= n) return;
+          const nc = ny * n + nx;
+          if (prev.has(nc) || (nc !== b && used.has(nc))) return;
+          prev.set(nc, c); q.push(nc);
+        });
+      }
+      return null;
+    }
+    function routeScore(n, pairs) {
+      const used = new Set();
+      let score = 0;
+      pairs.forEach(([a, b]) => { used.add(a); used.add(b); });
+      for (const [a, b] of pairs) {
+        const path = road(n, a, b, used);
+        if (!path) return null;
+        score += path.length - 1;
+        for (let i = 2; i < path.length; i++) if (path[i] - path[i - 1] !== path[i - 1] - path[i - 2]) score += 2;
+        path.forEach((c) => used.add(c));
+      }
+      return score;
+    }
+    function level(n) {
+      const s = spec(n), target = step(n)[2];
+      let best = null, closest = Infinity;
+      for (let t = 0; t < 200; t++) {
+        const pairs = place(s.n, s.pairs);
+        const score = routeScore(s.n, pairs);
+        if (score === null) continue;
+        const diff = Math.abs(score - target);
+        if (diff <= 1) return { n: s.n, pairs };
+        if (diff < closest) { best = pairs; closest = diff; }
+      }
+      if (best) return { n: s.n, pairs: best };
+      /* calm fallback: pairs side by side, each joined in one step */
+      const per = Math.floor(s.n / 2), pairs = [];
+      for (let i = 0; i < s.pairs; i++) { const r = (i / per) | 0, c = (i % per) * 2; pairs.push([r * s.n + c, r * s.n + c + 1]); }
+      return { n: s.n, pairs: pairs };
+    }
+    return { KINDS, spec, level };
+  })();
+
+  /* ---------- Pointers ----------
+     Turn arrows so they all point the same way. Tapping a tile turns that
+     tile and its neighbours one quarter-turn clockwise. Any start can be
+     solved because every turn can be undone. */
+  const pointers = (function () {
+    const STEPS = [[3, 3, 1], [3, 3, 2], [3, 3, 3], [4, 3, 3], [4, 3, 4], [4, 3, 5],
+      [5, 4, 5], [5, 4, 6], [6, 5, 6], [6, 5, 7], [6, 6, 8], [6, 6, 9]];
+    const SPEC = STEPS.map(([cols, rows]) => ({ cols, rows }));
+    const step = (n) => Math.min(Math.max(1, n), SPEC.length) - 1;
+    const spec = (n) => SPEC[step(n)];
+    /* 0 up, 1 right, 2 down, 3 left — used to draw each arrow */
+    function level(n) {
+      const s = spec(n), total = s.cols * s.rows, taps = STEPS[step(n)][2];
+      const tiles = Array.from({ length: total }, (_, i) => i);
+      for (let t = 0; t < 60; t++) {
+        let dirs = new Array(total).fill(0);
+        /* Scramble backwards so one clockwise tap per chosen tile solves it. */
+        for (const i of shuffle(tiles).slice(0, taps)) for (let k = 0; k < 3; k++) dirs = turn(dirs, s.cols, s.rows, i);
+        if (!dirs.every((d) => d === dirs[0])) return { cols: s.cols, rows: s.rows, dirs };
+      }
+      const dirs = turn(new Array(total).fill(0), s.cols, s.rows, 0).map((d) => d * 3);
+      return { cols: s.cols, rows: s.rows, dirs };
+    }
+    function turn(dirs, cols, rows, i) {
+      const out = dirs.slice(), x = i % cols, y = (i / cols) | 0, hit = [i];
+      if (y > 0) hit.push(i - cols);
+      if (y < rows - 1) hit.push(i + cols);
+      if (x > 0) hit.push(i - 1);
+      if (x < cols - 1) hit.push(i + 1);
+      hit.forEach((k) => { out[k] = (out[k] + 1) % 4; });
+      return out;
+    }
+    const solved = (dirs) => dirs.every((d) => d === 0);
+    return { SPEC, spec, level, turn, solved };
+  })();
+
+  /* ---------- Memory Match ----------
+     Turn cards over two at a time and remember where the matches are.
+     The deck is a shuffled set of pairs; the pictures come from PLATES. */
+  const memory = (function () {
+    function spec(n) {
+      if (n <= 2) return { pairs: 3, cols: 3 };
+      if (n <= 4) return { pairs: 4, cols: 4 };
+      if (n <= 6) return { pairs: 5, cols: 5 };
+      if (n <= 8) return { pairs: 6, cols: 4 };
+      if (n <= 10) return { pairs: 8, cols: 4 };
+      if (n <= 12) return { pairs: 9, cols: 6 };
+      if (n <= 14) return { pairs: 10, cols: 5 };
+      return { pairs: 12, cols: 6 };
+    }
+    function deck(n, faceCount) {
+      const s = spec(Math.max(1, n));
+      const faces = shuffle(Array.from({ length: faceCount }, (_, i) => i)).slice(0, s.pairs);
+      const cards = shuffle(faces.flatMap((f) => [f, f]));
+      let cols = s.cols;
+      while (cards.length % cols) cols--;
+      return { cols, rows: cards.length / cols, cards };
+    }
+    return { spec, deck };
+  })();
+
+  return { patience, draughts, tiles, fruit, words, sudoku, jigsaw, screws, connect, pointers, memory, whole };
 })();

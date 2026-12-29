@@ -87,7 +87,38 @@
       const c = ['#dcebf5', '#f4cf5e', '#eba3b0', '#8d74b5', '#eba3b0', '#8d74b5', '#eba3b0', '#8d74b5', '#eba3b0', '#8d74b5', '#c8453f', '#6fa565', '#c8453f', '#6fa565', '#c8453f', '#6fa565', '#c8453f', '#6fa565', '#e8924a'];
       return `<svg viewBox="0 100 800 400" preserveAspectRatio="xMidYMid slice"><g class="areas">${G.drawings.pictures[5].areas.map((a, i) => a.replace('/>', ` fill="${c[i]}"/>`)).join('')}</g></svg>`;
     },
-    tunes: () => `<svg viewBox="0 0 400 200">` + [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${32 + i * 58}" y="${18 + i * 7}" width="44" height="${164 - i * 14}" rx="9" fill="${i === 3 ? '#f0bd42' : '#94b3ab'}" stroke="${i === 3 ? '#8a5f05' : '#55776e'}" stroke-width="3"/>`).join('') + '</svg>'
+    tunes: () => `<svg viewBox="0 0 400 200">` + [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${32 + i * 58}" y="${18 + i * 7}" width="44" height="${164 - i * 14}" rx="9" fill="${i === 3 ? '#f0bd42' : '#94b3ab'}" stroke="${i === 3 ? '#8a5f05' : '#55776e'}" stroke-width="3"/>`).join('') + '</svg>',
+    screws() {
+      const plate = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}"/><circle cx="${x + w / 2}" cy="${y + 11}" r="4.5" fill="#fffdf8" opacity=".7"/>`;
+      let o = '<rect x="0" y="0" width="400" height="225" fill="#fbf6ea"/>';
+      o += '<rect x="26" y="128" width="348" height="80" rx="10" fill="#8a6a44"/><rect x="26" y="128" width="348" height="15" rx="7" fill="#6f5436"/>';
+      o += plate(46, 78, 74, 56, '#c9781a') + plate(134, 62, 74, 72, '#2d68ad') + plate(222, 88, 96, 46, '#b03a4e');
+      o += '<rect x="26" y="20" width="348" height="36" rx="9" fill="#fffdf8" stroke="#d9cfba" stroke-width="2"/>';
+      o += plate(42, 26, 44, 24, '#1f5244') + plate(98, 26, 44, 24, '#8d74b5') + plate(154, 26, 44, 24, '#b8860b');
+      return `<svg viewBox="0 0 400 225">${o}</svg>`;
+    },
+    connect() {
+      const dot = (x, y, c, sym) => `<circle cx="${x}" cy="${y}" r="27" fill="${c}"/><g fill="#fffdf8" transform="translate(${x - 17} ${y - 17}) scale(.34)">${G.drawings.symbols[sym]}</g>`;
+      let o = '<rect x="0" y="0" width="400" height="225" fill="#fbf6ea"/>';
+      o += '<path d="M72 66 H210 V158" fill="none" stroke="#2d68ad" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>';
+      o += '<path d="M328 66 V158" fill="none" stroke="#b03a4e" stroke-width="13" stroke-linecap="round"/>';
+      o += dot(72, 66, '#2d68ad', 'star') + dot(210, 158, '#2d68ad', 'star') + dot(328, 66, '#b03a4e', 'heart') + dot(328, 158, '#b03a4e', 'heart');
+      return `<svg viewBox="0 0 400 225">${o}</svg>`;
+    },
+    pointers() {
+      const tile = (x, y, rot) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="62" height="62" rx="11" fill="#fffdf8" stroke="#d9cfba" stroke-width="2"/><g transform="rotate(${rot} 31 31)"><path d="M31 47 L31 17 M31 17 L21 29 M31 17 L41 29" fill="none" stroke="#1f5244" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+      let o = '<rect x="0" y="0" width="400" height="225" fill="#fbf6ea"/>';
+      [[42, 34, 0], [128, 34, 90], [214, 34, 0], [300, 34, 180], [42, 122, 270], [128, 122, 0], [214, 122, 90], [300, 122, 0]].forEach(([x, y, r]) => { o += tile(x, y, r); });
+      return `<svg viewBox="0 0 400 225">${o}</svg>`;
+    },
+    memory() {
+      const rose = G.plates.find((p) => p.id === 'flower-rose').src;
+      const down = (x, y) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="74" height="92" rx="10" fill="#1f5244"/><rect x="8" y="8" width="58" height="76" rx="6" fill="none" stroke="#e0a21b" stroke-width="2.5"/><circle cx="37" cy="46" r="14" fill="none" stroke="#e0a21b" stroke-width="2.5"/></g>`;
+      const up = (x, y) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="74" height="92" rx="10" fill="#fffdf8" stroke="#8a7448" stroke-width="2"/><image href="${rose}" x="10" y="14" width="54" height="54"/></g>`;
+      let o = '<rect x="0" y="0" width="400" height="225" fill="#fbf6ea"/>';
+      o += down(30, 30) + up(124, 30) + down(218, 30) + down(312, 30) + up(77, 124) + down(171, 124) + down(265, 124);
+      return `<svg viewBox="0 0 400 225">${o}</svg>`;
+    }
   };
 
   /* Two pages: the main games, and the quieter ones. She stays on the page
@@ -97,14 +128,14 @@
     stage.className = 'home';
     const h = new Date().getHours();
     const title = G.el('h1');
-    title.innerHTML = quiet ? '<span>Quieter games.</span> <span>Take your time.</span>' : `<span>Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}.</span> <span>What would you like to play?</span>`;
+    title.innerHTML = quiet ? '<span>Quieter games</span>' : `<span>Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}.</span> <span>Choose a game.</span>`;
     const tiles = G.el('div', 'tiles' + (quiet ? '' : ' is-many'));
     G.games.filter((g) => !!g.quiet === quiet).forEach((game) => {
       const t = G.el('button', 'tile ' + game.id, `<span class="tile-art" aria-hidden="true">${art[game.id]()}</span><span class="tile-name">${game.name}</span>`);
       G.onTap(t, () => { G.sound.tap(); G.open(game); });
       tiles.append(t);
     });
-    const turn = G.el('button', 'btn btn-quiet turn', quiet ? 'Back to the main games' : 'Quieter games');
+    const turn = G.el('button', 'btn btn-quiet turn', quiet ? 'Back to main games' : 'Quieter games');
     G.onTap(turn, () => { G.sound.tap(); quiet = !quiet; G.home(); });
     stage.append(title, tiles, turn);
   };

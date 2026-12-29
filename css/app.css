@@ -65,7 +65,7 @@ svg, img { display: block; pointer-events: none; }
 /* ---------- home ---------- */
 #stage.home { display: flex; flex-direction: column; }
 .home h1 { margin: 0 0 18px; font-size: 40px; line-height: 1.15; text-align: center; }
-.tiles { flex: 1; min-height: 0; display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+.tiles { flex: 1; min-height: 0; display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; }
 .tiles.is-many { grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .tile { background: var(--paper); border-radius: 22px; box-shadow: 0 0 0 2px var(--line), var(--shade); overflow: hidden; display: flex; flex-direction: column; transition: transform .12s; min-height: 0; min-width: 0; }
 .tile-art { flex: 1; min-height: 0; width: 100%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
@@ -74,6 +74,10 @@ svg, img { display: block; pointer-events: none; }
 .home h1 span { display: inline-block; }
 .turn { align-self: center; margin-top: 18px; padding: 0 34px; min-height: 66px; flex: none; }
 .tile-name { width: 100%; padding: 13px 8px 15px; font-weight: 700; font-size: 29px; line-height: 1.15; background: var(--paper); }
+.tile:is(.screws, .connect, .pointers, .memory) .tile-art { background: #fbf6ea; }
+@media (orientation: landscape) and (min-width: 701px) {
+  .tiles.is-many .tile-name { font-size: clamp(21px, 2.55vw, 29px); }
+}
 .tile.sayings .tile-art { background: var(--green); color: #fff; font-size: 33px; line-height: 1.25; font-weight: 700; padding: 0 18px; }
 .tile.sayings .tile-art u { text-decoration-color: #f2c14e; text-decoration-thickness: 4px; text-underline-offset: 7px; }
 
@@ -169,7 +173,7 @@ svg, img { display: block; pointer-events: none; }
 .words { margin: 0; min-height: 132px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 .3em; font-size: 46px; line-height: 1.35; font-weight: 700; text-align: center; }
 .words .is-sung { color: var(--green); }
 .words .is-next { background: var(--gold-soft); box-shadow: 0 0 0 6px var(--gold-soft), 0 6px 0 6px var(--gold); border-radius: 4px; }
-.chimes { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 16px; padding-top: 10px; }
+.chimes { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 16px; padding: 10px 0 8px; }
 .chime { flex: 1; max-width: 116px; height: var(--h); border-radius: 18px; background: linear-gradient(90deg, #7f9f97, #a9c2bb 38%, #7f9f97); box-shadow: inset 0 0 0 3px #55776e, var(--shade); display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 16px 0; }
 .chime::before, .chime::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #3d5a53; }
 .chime i { display: none; }
@@ -345,14 +349,142 @@ svg, img { display: block; pointer-events: none; }
 .mah.is-hint { position: absolute; background: var(--gold-soft); box-shadow: inset 0 0 0 6px var(--gold-dark), var(--up) var(--up) 0 -1px #b99a63 !important; animation: none; } .mah.is-hint img { animation: nudge-big 1.3s ease-in-out infinite; }
 .mah.is-gone { z-index: 5000 !important; animation: popped .4s ease-out forwards; pointer-events: none; }
 
+/* ---------- shared controls for the four puzzle boards ---------- */
+:is(.screws-panel, .connect-panel, .pointers-panel, .memory-panel) :is(.level, .tool, .found b) { color: #103026; }
+.screws-panel .level { text-wrap: balance; }
+:is(.screws-panel, .connect-panel, .pointers-panel, .memory-panel) .tool.is-down { background: var(--gold-soft); }
+
+/* Keep hint rings inside the spaces between neighbouring buttons. */
+.screw-chip.is-hint, .pointer-tile.is-hint, .mem-card.is-hint {
+  animation: none;
+  box-shadow: inset 0 0 0 5px var(--gold), 0 0 0 2px var(--ink) !important;
+}
+
+/* ---------- screws & plates ---------- */
+.screws-board { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; min-width: 0; }
+.screws-tray { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; width: 100%; }
+.screw-chip {
+  width: var(--chip); height: var(--chip); border-radius: 16%; padding: calc(var(--chip) * .11);
+  background: var(--paper); box-shadow: 0 0 0 2px #aa9878, 0 3px 0 2px #cbbb9c;
+  transition: background-color .15s, transform .12s;
+}
+/* Use the cell positions from the game. Keep the little squares square,
+   even when a plate is a single row or column. */
+.screw-chip .shape {
+  display: grid; width: 100%; height: 100%; gap: 2px; place-content: center;
+  grid-template: none !important; grid-auto-columns: minmax(0, 47%); grid-auto-rows: minmax(0, 47%);
+}
+.screw-chip .shape:has(:nth-child(3):last-child) { grid-auto-columns: 31%; grid-auto-rows: 31%; }
+.schip, .screws-grid .screw-cell.is-filled {
+  background: var(--pc); box-shadow: inset 0 -3px 0 rgba(42, 40, 51, .22);
+  display: flex; align-items: center; justify-content: center;
+}
+.schip { border-radius: 19%; }
+.schip:only-child { transform: scale(1.5); }
+.schip::after, .screw-cell.is-filled::after {
+  content: ""; width: 43%; height: 43%; border-radius: 50%; transform: rotate(-35deg);
+  background: linear-gradient(transparent 42%, #695840 42%, #695840 58%, transparent 58%) center / 68% 100% no-repeat, #fff4d6;
+  box-shadow: 0 1px 2px rgba(42, 40, 51, .45);
+}
+.screw-chip.is-hand { background: var(--gold-soft); box-shadow: inset 0 0 0 4px var(--gold-dark), 0 0 0 2px var(--gold-dark); transform: translateY(-3px); }
+.screw-chip.is-done { background: transparent; box-shadow: inset 0 0 0 2px var(--line); cursor: default; }
+.screw-chip.is-done .shape { visibility: hidden; }
+.screws-grid { display: grid; gap: 5px; padding: 10px; background: #cbb894; border-radius: 16px; box-shadow: 0 0 0 2px #aa9878, var(--shade); }
+.screw-cell { border-radius: 13%; background: #faf4e6; transition: background-color .15s; }
+.screw-cell.is-bed { background: #e1ebd9; }
+.screw-cell.is-stone { background: #89857d; box-shadow: inset 0 -4px 0 #69665f; border-radius: 46% 54% 38% 42%; }
+/* A legal column can include stones and previously placed plates. */
+.screw-cell.is-drop:not(.is-filled):not(.is-stone) { background: #fff2c9; }
+.screw-cell.is-drop.is-bed:not(.is-filled):not(.is-stone) { background: var(--gold-soft); box-shadow: inset 0 0 0 3px var(--gold-dark); }
+.screw-cell.is-hint { animation: none; }
+.screw-cell.is-hint:not(.is-filled):not(.is-stone) { background: #ffda73; box-shadow: inset 0 0 0 3px var(--ink) !important; }
+.screw-cell.is-hint.is-stone { box-shadow: inset 0 -4px 0 #69665f !important; }
+.screw-cell.is-hint.is-filled { box-shadow: inset 0 -3px 0 rgba(42, 40, 51, .22) !important; }
+
+/* ---------- colour connect ---------- */
+.connect-board { position: relative; }
+.connect-grid { display: grid; background: var(--paper); border-radius: 16px; box-shadow: 0 0 0 3px #b6aa94, var(--shade); overflow: hidden; }
+.connect-lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.connect-lines svg { width: 100%; height: 100%; }
+.connect-cell { display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--line); transition: background-color .15s; }
+.connect-cell.is-down { transform: none; background: var(--gold-soft); }
+.connect-cell:focus { outline-offset: -5px; }
+/* Keep the symbols above the lines, including where a line ends. */
+.cdot {
+  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
+  width: 73%; height: 73%; border-radius: 50%; box-shadow: inset 0 -4px 0 rgba(42, 40, 51, .17), 0 2px 4px rgba(42, 40, 51, .18);
+}
+.cdot svg { width: 69%; height: 69%; }
+.connect-cell.is-cur { background: var(--gold-soft); }
+.connect-cell.is-cur .cdot { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--gold-dark); }
+.connect-cell.is-linked { background: #e1ebdf; }
+.connect-cell.is-linked .cdot { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--green); }
+.connect-cell.is-hint { animation: none; background: #fff2c9; box-shadow: inset 0 0 0 1px var(--line) !important; }
+.connect-cell.is-hint .cdot { box-shadow: 0 0 0 2px var(--ink), 0 0 0 7px var(--gold), 0 0 0 9px var(--gold-dark); }
+
+/* ---------- pointers ---------- */
+.pointers-grid { display: grid; gap: 6px; }
+.pointer-tile {
+  display: flex; align-items: center; justify-content: center; border-radius: 16%; overflow: hidden;
+  background: var(--paper); color: var(--green-dark); box-shadow: inset 0 0 0 2px #b9ad97, 0 2px 0 #baac92;
+  transition: background-color .12s;
+}
+.pointer-tile svg { width: 78%; height: 78%; transition: transform .23s ease-out; }
+.pointer-tile.is-down, .pointer-tile.is-hint { background: var(--gold-soft); color: var(--ink); }
+
+/* ---------- memory match ---------- */
+.memory-grid { display: grid; gap: 10px; }
+.mem-card {
+  position: relative; border-radius: 13%; background: var(--green); overflow: hidden;
+  box-shadow: 0 0 0 2px var(--green-dark), 0 3px 0 2px #b1a489;
+  transition: transform .12s, background-color .18s;
+}
+.mem-back { position: absolute; top: 8%; right: 8%; bottom: 8%; left: 8%; border: 2px solid #f4cd7c; border-radius: 9%; display: flex; align-items: center; justify-content: center; }
+.mem-back::after { content: ""; width: 40%; height: 40%; border: 3px solid #f4cd7c; border-radius: 50%; }
+.mem-pic { position: absolute; top: 6%; left: 6%; width: 88%; height: 88%; object-fit: contain; opacity: 0; transition: opacity .18s; }
+.mem-card.is-up { background: var(--paper); box-shadow: 0 0 0 3px var(--gold-dark); }
+.mem-card.is-up .mem-back { visibility: hidden; }
+.mem-card.is-up .mem-pic { opacity: 1; }
+.mem-card.is-matched { background: #e1ebdf; box-shadow: inset 0 0 0 3px var(--green); cursor: default; }
+.mem-card.is-hint { background: var(--green-dark); }
+.mem-card.is-hint .mem-back { border-color: transparent; }
+.mem-card.is-hint .mem-back::after { background: var(--gold-soft); border-color: var(--gold); }
+.memory-panel .found b { font-size: 32px; }
+
+@media (max-width: 700px) {
+  :is(.screws-panel, .pointers-panel, .memory-panel, .connect-panel) .tools { width: 100%; flex-wrap: nowrap; gap: 8px; }
+  :is(.screws-panel, .pointers-panel, .memory-panel, .connect-panel) .tool {
+    min-width: 0; flex: 1; font-size: 21px; line-height: 1.1; white-space: normal; padding: 0 4px; min-height: 64px;
+  }
+  .screws-board { gap: 12px; }
+  .screws-tray { gap: 6px; }
+  .screw-chip { width: max(44px, var(--chip)); height: max(44px, var(--chip)); }
+  .screws-grid { padding: 6px; gap: 3px; max-width: 100%; min-height: min-content; }
+  .screw-cell { min-height: 44px; min-width: 44px; }
+  .connect-cell.is-hint .cdot { box-shadow: 0 0 0 1px var(--ink), 0 0 0 5px var(--gold), 0 0 0 6px var(--gold-dark); }
+  .mem-back::after { border-width: 2px; }
+}
+@media (max-width: 499px) {
+  .screw-chip { width: max(48px, var(--chip)); height: max(48px, var(--chip)); }
+  .screw-cell { min-height: 32px; min-width: 32px; }
+  :is(.screws-panel, .connect-panel, .pointers-panel) .tools .tool:first-child { flex: .7; }
+}
+@media (max-width: 350px) {
+  .tiles.is-many .tile-name { padding: 8px 3px; font-size: 17px; }
+  .memory-board, .memory-grid { max-width: 100%; }
+  .memory-grid { gap: 6px; }
+  .screws-board { gap: 8px; }
+  .panel.screws-panel .level { font-size: 22px; }
+}
+
 /* ---------- iPad held upright ---------- */
 @media (orientation: portrait) {
   #bar { grid-template-columns: 1fr 1fr; row-gap: 16px; }
   #say { grid-column: 1 / -1; grid-row: 2; }
   #bar { grid-template-rows: auto; }
   #home { justify-self: start; } #next { justify-self: end; min-width: 200px; }
-  .tiles { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
-  .tiles.is-many { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .tiles.is-many { grid-template-columns: repeat(2, 1fr); }
   .pictures { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
   .sudoku-panel .level { order: 2; } .sudoku-panel .tools { order: 3; }
   .saying { font-size: 46px; }
@@ -372,8 +504,8 @@ svg, img { display: block; pointer-events: none; }
 @media (max-width: 780px) { .chimes { gap: 10px; } }
 @media (max-width: 700px) {
   #bar { grid-template-columns: 1fr 1fr; } #say { grid-column: 1 / -1; grid-row: 2; font-size: 28px; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
-  .tiles { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 14px; }
-  .tiles.is-many { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); gap: 12px; }
+  .tiles { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .tiles.is-many { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .pictures { gap: 12px; } .picture span { font-size: 18px; } .many { font-size: 24px; min-width: 130px; }
   .is-many .quiz .tile-art { font-size: 19px; } .panel .pad { gap: 6px; }
   .pad { grid-template-columns: repeat(5, 1fr); } .key { min-height: 50px; font-size: 32px; } .sudoku-panel .level { display: none; } .sudoku-panel .tools { width: 100%; flex-wrap: nowrap; gap: 8px; } .sudoku-panel .tool { flex: 1 1 0; min-width: 0; white-space: normal; padding: 0 2px; font-size: 20px; line-height: 1.1; } .sudoku-panel .tool:last-child { flex-grow: 1.35; }
@@ -397,6 +529,14 @@ svg, img { display: block; pointer-events: none; }
   .tool { min-width: 78px; } .tools { gap: 8px; } .turn { min-height: 60px; margin-top: 12px; } .dots { gap: 9px; } .score b { font-size: 110px; } .score { font-size: 34px; } .best { font-size: 26px; }
   .tile-name { font-size: 19px; } .tile.sayings .tile-art { font-size: 22px; padding: 0 8px; } .home h1 { font-size: 26px; } .tray { gap: 10px; }
 }
+/* Upright, three across keeps the pictures for the twelve main games large enough to see. */
+@media (orientation: portrait) and (min-width: 500px) {
+  .tiles.is-many { grid-template-columns: repeat(3, 1fr); }
+  .tiles.is-many .tile-name { padding: 9px 6px 11px; font-size: clamp(19px, 3.2vw, 29px); text-wrap: balance; }
+}
+@media (orientation: portrait) and (min-width: 500px) and (max-width: 700px) { .tiles.is-many .tile.quiz .tile-art { font-size: 16px; } }
+/* In split screen, long picture names take a second line rather than being cut off. */
+@media (max-width: 700px) { .picture span { white-space: normal; text-wrap: balance; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }

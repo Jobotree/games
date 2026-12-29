@@ -1,3 +1,70 @@
+/* This is the first of the six quiet scripts. Keep their controls and
+   history together. The stage takes its styles and controls away on exit. */
+G.quietRound = function (stage, game, s, progress = []) {
+  const key = 'play.' + game.id, back = 'back.' + game.id;
+  const tools = G.tools([['Hint', hint], ['Undo', undo]]);
+  tools.classList.add('quiet-tools');
+  const style = G.el('style');
+  style.textContent = `
+    #stage { margin-bottom: 90px; }
+    .quiet-tools { position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0; }
+    .quiet-tools button:disabled { color: #675f52; border-color: var(--line); }
+    #stage .is-hint, #next.is-hint, .bubble.is-hint svg, .hand, .space { animation: none; }
+    #stage .bubble.is-hint { position: absolute; }
+    .bubble.is-hint .ball { stroke-width: 9; }
+    #stage .side.is-hint, #stage .chime.is-hint { box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 12px var(--gold) !important; }
+    #stage .side.is-hint { outline: 7px solid var(--gold); }
+    #stage .just-set, #stage .plate, #stage .choice.is-next, #stage .chime.is-struck { animation-duration: .28s; }
+    @media (max-width: 700px) {
+      .quiet-tools .tool { min-width: 104px; }
+      #stage .choice { min-height: 76px; font-size: 28px; padding: 10px; }
+      #stage .choices { gap: 16px; }
+      #stage .dots { margin-top: 24px; }
+    }`;
+  stage.append(style, tools);
+  if (!Array.isArray(s.past)) s.past = [];
+  if (!Number.isInteger(s.hints) || s.hints < 0) s.hints = 0;
+  function hint() {
+    s.hints++;
+    save(); G.sound.tap(); G.hint.now();
+  }
+  function save() {
+    G.store.set(key, s);
+    tools.lastChild.disabled = !s.past.length && !G.store.get(back, null);
+  }
+  function snapshot(state) {
+    return { state, counts: progress.map((k) => G.store.count(k)) };
+  }
+  function remember() {
+    const { past, ...state } = s;
+    past.push(snapshot(JSON.parse(JSON.stringify(state))));
+    if (past.length > 100) past.shift();
+  }
+  function undo() {
+    const step = s.past.pop();
+    const previous = step || G.store.get(back, null);
+    if (!previous || !previous.state) return;
+    if (step) previous.state.past = s.past;
+    else G.store.del(back);
+    if (Array.isArray(previous.counts)) progress.forEach((k, i) => G.store.set(k, previous.counts[i]));
+    G.store.set(key, previous.state);
+    G.sound.tap(); G.open(game);
+  }
+  /* Next is the only reset in these games. Keep the whole previous round,
+     including its own undo history, until the following reset. */
+  function next(label, prepare) {
+    G.next(label, () => {
+      G.store.set(back, snapshot(s));
+      G.store.del(key);
+      if (prepare) prepare();
+      G.sound.tap(); G.open(game);
+    });
+    G.hint.set(() => G.$('#next'));
+  }
+  save();
+  return { tools, style, save, remember, next };
+};
+
 /* Bubbles: tap any bubble. It and its matching neighbours pop, and a painting
    appears behind. Every tap works, so it cannot be got wrong or get stuck. */
 G.games.push({
@@ -7,8 +74,9 @@ G.games.push({
     const KINDS = [['blue', 'star'], ['amber', 'leaf'], ['rose', 'flower']];
     const SIZES = [[6, 5], [7, 5], [8, 6]];
     let s = G.store.get('play.bubbles', null);
-    const valid = s && SIZES.some(([c, r]) => c === s.cols && r === s.rows) && Array.isArray(s.cells) && s.cells.every((c) => c === -1 || G.within(c, KINDS.length)) && s.cells.length === s.cols * s.rows && G.painting(s.art) && s.cells.some((c) => c >= 0);
+    const valid = s && SIZES.some(([c, r]) => c === s.cols && r === s.rows) && Array.isArray(s.cells) && s.cells.every((c) => c === -1 || G.within(c, KINDS.length)) && s.cells.length === s.cols * s.rows && G.painting(s.art);
     if (!valid) s = fresh();
+    const round = G.quietRound(stage, game, s, ['done.bubbles']);
 
     function fresh() {
       const [cols, rows] = SIZES[Math.min(SIZES.length - 1, Math.floor(G.store.count('done.bubbles') / 3))];
@@ -27,15 +95,28 @@ G.games.push({
     board.style.backgroundImage = `url(${art.src})`;
     stage.className = 'centre';
     stage.append(board);
-    G.say('Tap a bubble. Matching bubbles pop together.');
+    board.setAttribute('aria-label', art.caption);
+    G.say('Tap a bubble.');
 
     const at = s.cells.map((kind, i) => {
       if (kind < 0) return null;
       const [colour, symbol] = KINDS[kind];
       const b = G.el('button', 'bubble ' + colour, `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ball" cx="50" cy="50" r="44"/><ellipse class="shine" cx="38" cy="24" rx="17" ry="8" transform="rotate(-24 38 24)"/><g class="symbol">${G.drawings.symbols[symbol]}</g></svg>`);
-      b.setAttribute('aria-label', `${colour} bubble`);
+      b.setAttribute('aria-label', `${colour} bubble with a ${symbol}`);
       const item = { b, kind, i };
       G.onTap(b, () => pop(item));
+      G.onDrag(b, {
+        move() {}, cancel() {},
+        end(x, y) {
+          /* A wobble onto a matching neighbour still pops the same group.
+             Sliding well away remains a way to cancel a press. */
+          const target = document.elementFromPoint(x, y);
+          const other = at.find((it) => it && it.b.contains(target));
+          if (!other || other.kind !== item.kind || Math.abs(other.i % s.cols - item.i % s.cols) +
+            Math.abs(Math.floor(other.i / s.cols) - Math.floor(item.i / s.cols)) !== 1) return false;
+          pop(item);
+        }
+      });
       board.append(b);
       return item;
     });
@@ -67,10 +148,23 @@ G.games.push({
 
     function pop(item) {
       if (at[item.i] !== item) return;
+      round.remember();
       const g = group(item);
-      const scale = [60, 62, 64, 67, 69, 72, 74, 76, 79];
-      g.slice(0, 5).forEach((_, k) => G.sound.note(scale[Math.min(8, k + G.rand(3))], 0.5, 0.15, k * 0.055));
-      g.forEach((i) => { const b = at[i].b; b.disabled = true; b.classList.add('is-popped'); setTimeout(() => b.remove(), 320); at[i] = null; });
+      G.sound.note([60, 64, 67][item.kind], 0.5, 0.15);
+      const distance = (i) => Math.hypot(i % s.cols - item.i % s.cols, Math.floor(i / s.cols) - Math.floor(item.i / s.cols));
+      const far = g.length >= 5 ? Math.max(...g.map(distance)) : 0;
+      g.forEach((i) => {
+        const b = at[i].b;
+        b.disabled = true; at[i] = null;
+        if (G.calm.matches) { b.remove(); return; }
+        if (far) {
+          const delay = Math.round(100 * distance(i) / far);
+          b.firstChild.style.animationDelay = delay + 'ms';
+          b.firstChild.style.animationDuration = '200ms';
+        }
+        b.classList.add('is-popped');
+        setTimeout(() => b.remove(), 320);
+      });
       for (let x = 0; x < s.cols; x++) {
         let floor = s.rows - 1;
         for (let y = s.rows - 1; y >= 0; y--) {
@@ -81,11 +175,17 @@ G.games.push({
       }
       G.pause(160);
       s.cells = at.map((it) => (it ? it.kind : -1));
-      if (at.some(Boolean)) { G.store.set('play.bubbles', s); return; }
-      G.store.del('play.bubbles');
-      G.store.set('done.bubbles', G.store.count('done.bubbles') + 1);
-      G.finish(art.caption, 'Play again', () => G.open(game));
+      round.save();
+      if (!at.some(Boolean)) {
+        if (s.hints < 3) G.store.set('done.bubbles', G.store.count('done.bubbles') + 1);
+        G.pause(350); finish();
+      }
     }
-    G.hint.set(() => { const best = biggest(); return best && best.it.b; });
+    function finish() {
+      G.say(art.caption);
+      round.next('Play again');
+    }
+    if (!at.some(Boolean)) finish();
+    else G.hint.set(() => { const best = biggest(); return best && best.it.b; });
   }
 });

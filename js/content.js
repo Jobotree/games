@@ -1,6 +1,9 @@
 /* All the words and pictures. Safe to edit: add a line, keep the same shape. */
 window.CONTENT = {
 
+  /* Jigsaw sizes from fewest to most pieces. */
+  jigsawSizes: [[3, 2], [3, 3], [4, 3], [5, 4], [6, 5], [7, 5], [8, 6], [9, 7]],
+
   /* start, right ending, wrong ending, wrong ending */
   sayings: [
     ['Every cloud has a', 'silver lining', 'woollen hat', 'front door'],
@@ -112,7 +115,25 @@ window.CONTENT = {
     ['Ladies and', 'gentlemen', 'teaspoons', 'cabbages'],
     ['Home sweet', 'home', 'potato', 'ladder'],
     ['Safe and', 'sound', 'soup', 'square'],
-    ['Bright-eyed and', 'bushy-tailed', 'woolly-hatted', 'well-buttered']
+    ['Bright-eyed and', 'bushy-tailed', 'woolly-hatted', 'well-buttered'],
+    ['A friend in need is', 'a friend indeed', 'a cup of tea', 'a coat with pockets'],
+    ['The pen is mightier than the', 'sword', 'teapot', 'doormat'],
+    ['Handsome is as handsome', 'does', 'sleeps', 'knits'],
+    ['More haste,', 'less speed', 'more jam', 'fewer socks'],
+    ['A penny saved is', 'a penny earned', 'a cake baked', 'a letter lost'],
+    ['As neat as a', 'pin', 'hedge', 'pudding'],
+    ['As old as the', 'hills', 'coat', 'kettle'],
+    ['As bold as', 'brass', 'butter', 'bunting'],
+    ['As sound as a', 'bell', 'sock', 'sponge'],
+    ['As dry as a', 'bone', 'pond', 'cloud'],
+    ['As sly as a', 'fox', 'hen', 'pony'],
+    ['As stubborn as a', 'mule', 'seagull', 'goldfish'],
+    ['Hammer and', 'nails', 'napkins', 'noodles'],
+    ['Soap and', 'water', 'mustard', 'string'],
+    ['Bits and', 'bobs', 'cakes', 'coats'],
+    ['Odds and', 'ends', 'apples', 'plates'],
+    ['High and', 'dry', 'frilly', 'baked'],
+    ['Here, there and', 'everywhere', 'now and then', 'round the corner']
   ],
 
   /* Melodies: [word, note, length in beats]. Notes are semitones above

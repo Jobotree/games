@@ -1,3 +1,6 @@
+/* Number of warm-up, middle and harder questions in a ten-question round. */
+window.QUIZ_MIX = [[8, 2, 0], [7, 3, 0], [5, 4, 1], [3, 4, 3], [1, 4, 5]];
+
 /* Quiz questions, easiest first: [question, right answer, three wrong ones].
    Only things that will not go out of date. Add more anywhere in a list. */
 window.QUIZ = [
@@ -37,7 +40,19 @@ window.QUIZ = [
     ['What is the capital of Scotland?', 'Edinburgh', 'Glasgow', 'Aberdeen', 'Dundee'],
     ['Which bird is the symbol of peace?', 'Dove', 'Eagle', 'Swan', 'Owl'],
     ['What do you call a house made of blocks of snow?', 'Igloo', 'Wigwam', 'Chalet', 'Cabin'],
-    ['Which wall was built by the Romans in northern England?', 'Hadrian’s Wall', 'Offa’s Dyke', 'The Berlin Wall', 'The Great Wall']
+    ['Which wall was built by the Romans in northern England?', 'Hadrian’s Wall', 'Offa’s Dyke', 'The Berlin Wall', 'The Great Wall'],
+    ['Which tool would you use to cut paper?', 'Scissors', 'Ruler', 'Hammer', 'Spoon'],
+    ['How many days are there in a week?', 'Seven', 'Five', 'Six', 'Eight'],
+    ['Which part of a plant takes up water from the soil?', 'Roots', 'Flowers', 'Seeds', 'Leaves'],
+    ['What do you put on a letter before posting it?', 'A stamp', 'A bus ticket', 'A button', 'A ribbon'],
+    ['What is a baby horse called?', 'Foal', 'Calf', 'Cub', 'Lamb'],
+    ['Which fruit has a stone in the middle?', 'Peach', 'Apple', 'Banana', 'Lemon'],
+    ['What is the name for water that has frozen?', 'Ice', 'Steam', 'Mist', 'Dew'],
+    ['Which bird is known for saying “twit-twoo”?', 'Owl', 'Puffin', 'Robin', 'Swan'],
+    ['Which shape has four equal sides and four right angles?', 'Square', 'Circle', 'Oval', 'Triangle'],
+    ['What would you wear to keep your hands warm?', 'Gloves', 'Slippers', 'Earrings', 'Socks'],
+    ['Which month comes just before December?', 'November', 'January', 'October', 'August'],
+    ['Which sea lies between Great Britain and Ireland?', 'Irish Sea', 'North Sea', 'Baltic Sea', 'Black Sea']
   ],
   [ /* a bit of thinking */
     ['In which year was the Battle of Hastings?', '1066', '1215', '1415', '1588'],
@@ -109,7 +124,19 @@ window.QUIZ = [
     ['What is the currency of Japan?', 'Yen', 'Yuan', 'Rupee', 'Dollar'],
     ['In which city would you find the Colosseum?', 'Rome', 'Athens', 'Cairo', 'Istanbul'],
     ['How many squares are there along one side of a chessboard?', 'Eight', 'Six', 'Ten', 'Twelve'],
-    ['Which seaside town is famous for its Tower and its illuminations?', 'Blackpool', 'Brighton', 'Scarborough', 'Margate']
+    ['Which seaside town is famous for its Tower and its illuminations?', 'Blackpool', 'Brighton', 'Scarborough', 'Margate'],
+    ['Which tree drops conkers in autumn?', 'Horse chestnut', 'Beech', 'Oak', 'Sycamore'],
+    ['Which city is famous for the Royal Crescent?', 'Bath', 'York', 'Cambridge', 'Oxford'],
+    ['What is the first name of Miss Marple?', 'Jane', 'Mary', 'Anne', 'Elizabeth'],
+    ['Which flower is the national flower of Wales?', 'Daffodil', 'Rose', 'Thistle', 'Shamrock'],
+    ['Which instrument has a bag filled with air?', 'Bagpipes', 'Trumpet', 'Clarinet', 'Oboe'],
+    ['What is the main ingredient in guacamole?', 'Avocado', 'Cucumber', 'Aubergine', 'Courgette'],
+    ['Which county is Norwich in?', 'Norfolk', 'Kent', 'Lincolnshire', 'Somerset'],
+    ['Which of these birds has webbed feet?', 'Mallard', 'Wren', 'Thrush', 'Robin'],
+    ['Where was Shakespeare born?', 'Stratford-upon-Avon', 'Warwick', 'Worcester', 'Coventry'],
+    ['In which sport would you use a shuttlecock?', 'Badminton', 'Squash', 'Tennis', 'Table tennis'],
+    ['Who wrote The Wind in the Willows?', 'Kenneth Grahame', 'A. A. Milne', 'Beatrix Potter', 'E. Nesbit'],
+    ['Which planet is often called the Red Planet?', 'Mars', 'Venus', 'Jupiter', 'Neptune']
   ],
   [ /* proper brain-teasers */
     ['Who was Prime Minister when India became independent in 1947?', 'Clement Attlee', 'Winston Churchill', 'Anthony Eden', 'Harold Macmillan'],
@@ -171,9 +198,24 @@ window.QUIZ = [
     ['Which is the hardest natural substance?', 'Diamond', 'Granite', 'Quartz', 'Marble'],
     ['Which poet wrote about “a host, of golden daffodils”?', 'William Wordsworth', 'John Keats', 'Lord Byron', 'Robert Burns'],
     ['How many hearts does an octopus have?', 'Three', 'One', 'Two', 'Eight'],
-    ['Which opera features a heroine called Mimi, a seamstress?', 'La Bohème', 'Carmen', 'Tosca', 'Aida']
+    ['Which opera features a heroine called Mimi, a seamstress?', 'La Bohème', 'Carmen', 'Tosca', 'Aida'],
+    ['Who wrote Cranford?', 'Elizabeth Gaskell', 'George Eliot', 'Jane Austen', 'Charlotte Brontë'],
+    ['At which London palace can you find the famous hedge maze?', 'Hampton Court', 'Kensington Palace', 'St James’s Palace', 'Buckingham Palace'],
+    ['What is the Roman numeral for five hundred?', 'D', 'L', 'C', 'M'],
+    ['In which year was the Great Fire of London?', '1666', '1605', '1688', '1707'],
+    ['What is the capital of Austria?', 'Vienna', 'Salzburg', 'Graz', 'Innsbruck'],
+    ['Which Brontë sister wrote Wuthering Heights?', 'Emily', 'Charlotte', 'Anne', 'Maria'],
+    ['Which river runs through Glasgow?', 'Clyde', 'Tay', 'Dee', 'Forth'],
+    ['Which artist painted The Laughing Cavalier?', 'Frans Hals', 'Johannes Vermeer', 'Rembrandt', 'Peter Paul Rubens'],
+    ['Which sea lies north of Turkey?', 'Black Sea', 'Baltic Sea', 'Red Sea', 'North Sea'],
+    ['Which detective appears in Murder on the Orient Express?', 'Hercule Poirot', 'Sherlock Holmes', 'Father Brown', 'Miss Marple'],
+    ['Which former British coin was worth two shillings?', 'Florin', 'Farthing', 'Half crown', 'Sixpence'],
+    ['Which name for the Big Dipper is often used in Britain?', 'The Plough', 'The Spade', 'The Hoe', 'The Rake']
   ]
 ];
+
+/* Grid side, how many words, and how many directions to use. */
+window.WORD_SEARCH_STEPS = [[6, 4, 2], [7, 5, 2], [7, 6, 4], [8, 7, 4], [8, 8, 4], [9, 9, 4], [9, 10, 8], [9, 12, 8]];
 
 /* Word Search lists: capitals only, 3 to 8 letters. */
 window.WORD_LISTS = [
@@ -192,5 +234,13 @@ window.WORD_LISTS = [
   ['Weather', 'SUNSHINE CLOUD RAIN THUNDER FROST SNOW BREEZE RAINBOW MIST GALE DRIZZLE HAIL STORM FOG'],
   ['Sports', 'TENNIS CRICKET GOLF BOWLS RUGBY ROWING ARCHERY SKATING CROQUET SAILING FOOTBALL HOCKEY FENCING DARTS'],
   ['Fruit', 'APPLE PEAR PLUM CHERRY LEMON ORANGE MELON DAMSON APRICOT FIG GRAPE PEACH QUINCE BANANA'],
-  ['Christmas', 'HOLLY CAROL TINSEL STOCKING CRACKER ANGEL TURKEY SLEIGH PUDDING STAR CANDLE GIFT ROBIN SANTA']
+  ['Christmas', 'HOLLY CAROL TINSEL STOCKING CRACKER ANGEL TURKEY SLEIGH PUDDING STAR CANDLE GIFT ROBIN SANTA'],
+  ['Sewing Box', 'NEEDLE THREAD BUTTON THIMBLE RIBBON COTTON HEM TUCK BOBBIN LINEN SILK FELT ZIP TASSEL VELVET SCISSORS'],
+  ['At the Market', 'STALL BASKET CHANGE PURSE LABEL LOAF ONION FLOWERS CHEESE HONEY OLIVES RADISH POTATO CARROT SPICES APRICOT'],
+  ['Woodland Walk', 'FERN MOSS ACORN BADGER OWL DEER STOAT BRAMBLE BLUEBELL COPPICE FOOTPATH SQUIRREL BURROW IVY CONIFER HAZEL'],
+  ['On the Railway', 'TRAIN TRACK TICKET SIGNAL TUNNEL PORTER BRIDGE STATION GUARD WHISTLE CARRIAGE DIESEL LUGGAGE DEPOT PLATFORM SLEEPER'],
+  ['In the Kitchen', 'KETTLE LADLE APRON JUG GRATER TRAY COLANDER SPATULA KNIFE FORK PLATE MUG SAUCEPAN BOWL TONGS SIEVE'],
+  ['At the Library', 'NOVEL POETRY ATLAS SHELF STAMP INDEX DESK FABLE COMIC CHAPTER TITLE AUTHOR VERSE FICTION BORROW DIARY'],
+  ['By the Pond', 'DUCK HERON REEDS FROG LILY PERCH TENCH NEWT RIPPLE MINNOW BULRUSH PEBBLES PONDWEED MALLARD COOT TADPOLE'],
+  ['Games Table', 'DICE CARDS COUNTER CHESS DOMINO BINGO PAWN QUEEN KNIGHT WHIST RUMMY LUDO SCRABBLE MARBLES DEAL SHUFFLE']
 ].map(([name, list]) => ({ name, list: list.split(' ') }));

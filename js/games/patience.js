@@ -1,19 +1,22 @@
 /* Patience: classic Klondike, one card at a time. Tap a card and it goes to
    the best place; tap again for the next place. Cards can be dragged too.
-   Every deal here is known to be winnable, friendliest first. */
+   Every deal here is known to be winnable, friendliest first. Three or more
+   hints keep the next deal at the same difficulty once; giving up a stuck one
+   eases it. */
 G.games.push({
   id: 'patience', name: 'Patience',
   DEALS: [17,33,52,58,65,66,70,72,93,99,116,127,141,144,155,173,184,212,228,240,248,280,283,293,310,313,327,332,341,348,353,361,371,381,406,441,450,452,456,476,494,498,503,509,561,566,575,584,585,616,617,630,635,639,640,645,659,660,678,697,698,866,977,1093,1240,1367,1652,1792,1943,2072,2232,2350,2436,2560,2651,2807,2973,262,433,684,1026,1242,1449,1656,1789,2123,2305,2702,26,260,627,1058,1458,1806,2292,2456,2659,2969,191,479,756,1207,1444,1726,2079,2426,2779,373,1138,1518,2211,2590,527,965,1395,2169,2454,159,1037,1836,2745,354,1102,1570,2020,3000,369,811,1346,1920,2603,426,1707,2874,733,1352,2424,2813,528,1214,2070,870,2829,1023,2216,793,2538,101,1135,554,1859,2546,839,2531,414,1775,281,1400,278,1451,376,1252,2141,642,2219,2782,1232,2697,517,2459,435,1914,2577,908,1940,472,1936,2997,860,2130,413,2094,744,1909,408,2125,140,1284,2390,670,2262,219,1894,90,1788,1032,236,1396,30,1272],
   start(stage) {
     const game = this, R = RULES.patience, SAY = 'Tap a card to move it, or tap the pack.';
     const NAMES = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King'], SUITS = ['Spades', 'Hearts', 'Clubs', 'Diamonds'];
-    let save = G.store.get('play.patience', null), s, past = [];
-    if (save && R.valid(save.s)) { s = R.copy(save.s); past = Array.isArray(save.past) ? save.past.filter(R.valid) : []; } else s = fresh();
+    let save = G.store.get('play.patience', null), s, past = [], hints = 0;
+    if (save && R.valid(save.s)) { s = R.copy(save.s); past = Array.isArray(save.past) ? save.past.filter(R.valid) : []; hints = RULES.whole(save.hints, 999) ? save.hints : 0; } else s = fresh();
     function fresh() {
-      const from = Math.min(G.store.count('done.patience') * 8, game.DEALS.length - 30);
+      /* held: how many wins' worth the deals are held back */
+      const from = Math.min(Math.max(0, G.store.count('done.patience') - G.store.count('held.patience')) * 8, game.DEALS.length - 30);
       return R.deal(G.deal('patience', game.DEALS.slice(from, from + 30), 1)[0]);
     }
-    const keep = () => G.store.set('play.patience', { s, past: past.slice(-30) });
+    const keep = () => G.store.set('play.patience', { s, past: past.slice(-30), hints });
 
     const table = G.el('div', 'cards'); stage.append(table);
     const slot = (cls, html) => { const e = G.el('div', 'slot ' + cls, html || ''); table.append(e); return e; };
@@ -31,6 +34,22 @@ G.games.push({
     });
     const tools = G.tools([['Hint', hintNow], ['Undo', undo], ['New deal', again]]);
     stage.append(tools);
+    /* a hint is a steady outline: nothing bobs or throbs */
+    [...cards, ...piles, ...found, stock, ...tools.children].forEach((e) => { e.style.animation = 'none'; });
+
+    /* A card that has just turned over is edged in gold for a moment. */
+    const EDGE = '0 0 0 4px #e0a21b, 0 0 0 7px #8a5f05';
+    let edged = [], fading;
+    function unedge() { clearTimeout(fading); edged.forEach((f) => { f.style.boxShadow = ''; }); edged = []; }
+    function edge(list) {
+      unedge();
+      edged = list.map((c) => cards[c].firstChild);
+      edged.forEach((f) => {
+        f.style.boxShadow = EDGE;
+        if (!G.calm.matches && f.animate) f.animate([{ boxShadow: '0 0 0 0 #e0a21b, 0 0 0 0 #8a5f05' }, { boxShadow: EDGE }], { duration: 300, easing: 'ease-out' });
+      });
+      fading = setTimeout(unedge, 1200);
+    }
 
     /* Where is this card, and how many come with it? */
     function where(c) {
@@ -71,13 +90,17 @@ G.games.push({
         let t = y; p.c.forEach((c, i) => { put(c, x, t, i + 1, i >= p.d, i >= p.d); t += i < p.d ? back : front; });
       });
       s.found.forEach((n, k) => { for (let r = 0; r < n; r++) put(r * 4 + k, ...posn.found[k], r + 1, true, false); });
+      /* a brass rim for each suit that has reached its king */
+      found.forEach((e, k) => { e.style.boxShadow = s.found[k] === 13 ? '0 0 0 4px #b8891f, 0 0 0 6px #6b4a05' : ''; });
       stock.tabIndex = s.stock.length ? -1 : 0; stock.classList.toggle('is-empty', !s.stock.length && !s.waste.length);
     }
 
     let timer, bored, plan = null;
     function did(m) {
       past.push(R.copy(s)); if (past.length > 300) past.shift();
+      const down = s.piles.map((p) => p.d);
       R.play(s, m); G.say(SAY); after();
+      edge(s.piles.filter((p, k) => p.d < down[k]).map((p) => p.c[p.d]));
     }
     function after() {
       draw52(); clearTimeout(bored); plan = null;
@@ -85,7 +108,7 @@ G.games.push({
       keep();
       /* Every card face up: it is won, so the cards fly home by themselves. */
       if (s.piles.every((p) => !p.d)) { G.say('You’ve done it!'); G.hint.stop(); G.pause(400); clearTimeout(timer); timer = setTimeout(run, 260); return; }
-      bored = setTimeout(() => { if (table.isConnected && !held && R.stuck(s)) G.say('No more moves this way. Tap Undo, or New deal.'); }, 700);
+      bored = setTimeout(() => { if (table.isConnected && !held && R.stuck(s)) G.say('Try Undo or New deal.'); }, 700);
     }
     function run() {
       if (!table.isConnected) return;
@@ -99,6 +122,9 @@ G.games.push({
     function over() {
       G.store.del('play.patience');
       const n = G.store.count('done.patience') + 1; G.store.set('done.patience', n);
+      const same = hints >= 3 && G.store.get('again.patience', false) !== true;
+      if (same) G.store.set('held.patience', G.store.count('held.patience') + 1);
+      G.store.set('again.patience', same);
       tools.classList.add('is-off');
       G.win(n === 1 ? 'You won! Well played.' : `You won! That’s ${n} games won.`, 'Play again', () => G.open(game));
     }
@@ -117,7 +143,7 @@ G.games.push({
       const now = performance.now(), twice = c === tapped && now - tappedAt < 450; tapped = c; tappedAt = now;
       if (twice) return;
       const to = R.places(s, at.in, at.n);
-      if (!to.length) { no(c); G.say('That card has nowhere to go just yet.'); return; }
+      if (!to.length) { no(c); G.say('Try another card.'); return; }
       /* If she asked for a hint, a tap does just what it said. */
       go(at, plan && plan.from === at.in && plan.n === at.n ? plan.to : to[0]);
     }
@@ -143,9 +169,14 @@ G.games.push({
     }
     function undo() {
       if (!past.length) { G.say('There is nothing to undo.'); return; }
-      G.sound.tap(); G.letGo(); clearTimeout(timer); s = past.pop(); G.say(SAY); after();
+      G.sound.tap(); G.letGo(); clearTimeout(timer); unedge(); s = past.pop(); G.say(SAY); after();
     }
-    function again() { G.sound.tap(); G.letGo(); clearTimeout(timer); past.push(R.copy(s)); s = fresh(); G.say('Here’s a new deal. Undo brings the old one back.'); after(); }
+    function again() {
+      G.sound.tap(); G.letGo(); clearTimeout(timer); unedge();
+      /* a deal that had nowhere left to go is followed by a gentler one */
+      if (G.store.count('held.patience') < G.store.count('done.patience') && R.stuck(s)) G.store.set('held.patience', G.store.count('held.patience') + 1);
+      past.push(R.copy(s)); s = fresh(); hints = 0; G.say('Tap Undo to go back to your last deal.'); after();
+    }
     function advice() {
       const line = R.solve(s, 160), t = R.moves(s).map((m) => [R.worth(s, m), m]).sort((a, b) => b[0] - a[0])[0];
       return line ? line[0] : t && t[0] > 0 ? t[1] : R.stuck(s) ? null : 'draw';
@@ -158,11 +189,13 @@ G.games.push({
       const onto = m.to === 'f' ? null : s.piles[m.to].c;
       return [cards[taken({ in: m.from, n: m.n })[0]], onto ? (onto.length ? cards[onto[onto.length - 1]] : piles[m.to]) : found[R.suit(taken({ in: m.from, n: 1 })[0])]];
     }
+    let told = -1;
     function hintNow() {
       if (R.won(s) || s.piles.every((p) => !p.d)) return;
+      if (told !== past.length) { told = past.length; hints = Math.min(998, hints + 1); keep(); }
       const m = plan = advice(), name = (c) => `${NAMES[R.rank(c)].toLowerCase()} of ${SUITS[R.suit(c)].toLowerCase()}`;
       G.hint.now();
-      if (!m) { G.say('No more moves this way. Tap Undo, or New deal.'); return; }
+      if (!m) { G.say('Try Undo or New deal.'); return; }
       if (m === 'draw') { G.say('Tap the pack to turn a card.'); return; }
       const c = taken({ in: m.from, n: m.n })[0], onto = m.to === 'f' ? null : s.piles[m.to].c;
       G.say(!onto ? `The ${name(c)} can go up with its suit.` : onto.length ? `Put the ${name(c)} on the ${name(onto[onto.length - 1])}.` : `Put the ${name(c)} in the empty space.`);

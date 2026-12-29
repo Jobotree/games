@@ -87,7 +87,11 @@ window.PLATES = (function () {
     'Jam Jar': (f) => p('M70 98H230C242 112 246 124 246 142V238C246 258 234 270 214 270H86C66 270 54 258 54 238V142C54 124 58 112 70 98Z', f('#ef6a78', '#b81f3c', '#6f0f28')) + `<rect x="62" y="44" width="176" height="52" rx="12" ${f(...RED)}/><path d="M84 46V94M108 46V94M132 46V94M156 46V94M180 46V94M204 46V94" stroke="#fff" stroke-width="7" opacity=".5"/><rect x="84" y="146" width="132" height="84" rx="10" fill="#fffaf0"/>` + `<path d="M150 214C126 200 118 180 126 170 134 162 146 166 150 172 154 166 166 162 174 170 182 180 174 200 150 214Z" ${f(...RED)}/>`,
     Biscuits: (f) => [[104, 108], [196, 122], [148, 206]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="68" ${f('#f4cf8e', '#d79f52', '#a26a29')} stroke="#96601f" stroke-width="3"/>` + [[-28, -18], [6, -34], [30, -6], [-10, 8], [18, 28], [-32, 26]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="9" fill="#5a3214"/>`).join('')).join(''),
     Sandwich: (f) => p('M26 196L150 66 274 196Z', f('#fff6df', '#f3dfb2', '#dcbb7c'), 'stroke="#a26a29" stroke-width="9" stroke-linejoin="round"') + `<path d="M22 204C46 192 62 220 86 206S126 220 150 206 190 220 214 206 254 192 278 204L272 222H28Z" ${f(...G1)}/><rect x="28" y="216" width="244" height="14" rx="5" fill="#e2453a"/><rect x="24" y="228" width="252" height="13" rx="5" fill="#f6cf52"/><rect x="24" y="240" width="252" height="27" rx="9" ${f('#fbe7ba', '#e8c684', '#a26a29')}/>`,
-    Teapot: kitchen.Teapot
+    Teapot: (f) => line('M206 124C280 100 286 200 212 212', 16, '#8a2026') +
+      p('M76 180C46 164 56 126 22 116L28 98C76 106 70 146 94 150Z', f(...RED)) +
+      p('M84 112H216L228 200Q231 246 186 250H114Q69 246 72 200Z', f(...CREAM)) +
+      p('M84 112Q92 73 150 73T216 112Z', f(...RED)) + `<circle cx="150" cy="63" r="13" ${f(...RED)}/>` +
+      p('M79 150H221L225 173H75ZM73 189H227L228 211H72Z', f(...RED))
   };
   const sewing = {
     Button: (f) => `<circle cx="150" cy="150" r="112" ${f(...BLUE)}/><circle cx="150" cy="150" r="84" fill="none" stroke="#234c7c" stroke-width="7" opacity=".6"/>` + [[124, 124], [176, 124], [124, 176], [176, 176]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="#f7f1e5" stroke="#234c7c" stroke-width="4"/>`).join(''),
@@ -97,6 +101,40 @@ window.PLATES = (function () {
     'Tape Measure': (f) => `<path d="M120 212H290V256H120Z" fill="#f6cf52" stroke="#a9781a" stroke-width="4"/>` + [148, 170, 192, 214, 236, 258].map((x, i) => `<path d="M${x} 256V${i % 2 ? 238 : 228}" stroke="#2a2833" stroke-width="4"/>`).join('') + `<circle cx="126" cy="150" r="106" ${f('#ffe9a0', '#f3c63c', '#c08a1a')} stroke="#a9781a" stroke-width="4"/><circle cx="126" cy="150" r="76" fill="none" stroke="#a9781a" stroke-width="5"/><circle cx="126" cy="150" r="48" fill="none" stroke="#a9781a" stroke-width="5"/><circle cx="126" cy="150" r="20" fill="#a9781a"/>` + ring(24, (a) => `<path d="M126 46V${58}" transform="rotate(${a} 126 150)" stroke="#2a2833" stroke-width="4"/>`),
     'Pin Cushion': (f) => [[96, 60, -20, '#3f77b3'], [150, 40, 0, '#f3b622'], [204, 60, 20, '#3f8461'], [124, 84, -8, '#fffdf3']].map(([x, y, a, c]) => `<g transform="rotate(${a} ${x} ${y})"><path d="M${x} ${y}V${y + 90}" stroke="#87929d" stroke-width="5"/><circle cx="${x}" cy="${y}" r="14" fill="${c}" stroke="#2a2833" stroke-width="2.500"/></g>`).join('') + `<ellipse cx="150" cy="188" rx="122" ry="82" ${f(...RED)}/><path d="M150 112C116 140 108 230 128 266M150 112C184 140 192 230 172 266M150 112C94 118 46 156 34 206M150 112C206 118 254 156 266 206" stroke="#8a2026" stroke-width="5" fill="none"/><path d="M150 112C126 92 122 116 132 122 108 116 106 136 130 138 142 134 158 134 170 138 194 136 192 116 168 122 178 116 174 92 150 112Z" ${f(...G1)}/>`
   };
-  const list = (set, kind) => Object.keys(set).map((name) => ({ id: kind + '-' + name.toLowerCase().replace(/ /g, '-'), name, kind, src: pic(set[name]) }));
-  return [...list(fruit, 'fruit'), ...list(flower, 'flower'), ...list(kitchen, 'kitchen'), ...list(garden, 'garden'), ...list(tea, 'tea'), ...list(sewing, 'sewing')];
+
+  /* Append new faces here because Memory Match saves their array positions. */
+  const extra = {
+    flower: {
+      'Lily of the Valley': (f) => stem('M136 282C134 210 140 100 206 50', 9) + leaf(f, 130, 270, -48, 1.25) +
+        [[184, 75], [163, 111], [149, 151]].map(([x, y]) => line(`M${x} ${y}q28 -16 40 4`, 6) +
+          p(`M${x + 26} ${y + 2}q-12 16 -11 32q7 9 13 3q8 8 16 0q7 5 13 -4q0 -17 -12 -31Z`, f(...CREAM), 'stroke="#5d735d" stroke-width="3"')).join('')
+    },
+    kitchen: {
+      Colander: (f) => line('M76 112C18 84 8 154 61 166M224 112C282 84 292 154 239 166', 14, '#74808b') +
+        p('M48 116H252C244 205 208 227 150 227S56 205 48 116Z', f(...STEEL)) +
+        `<ellipse cx="150" cy="116" rx="102" ry="25" ${f('#dce3ea', '#83909d', '#626d79')}/><rect x="105" y="220" width="90" height="18" rx="9" fill="#74808b"/>` +
+        [[86, 161], [118, 161], [150, 161], [182, 161], [214, 161], [102, 187], [134, 187], [166, 187], [198, 187], [134, 210], [166, 210]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#4d5660"/>`).join('')
+    },
+    garden: {
+      Rake: (f) => `<g transform="rotate(-22 150 150)"><rect x="141" y="20" width="18" height="222" rx="9" ${f(...WOOD)}/><rect x="76" y="208" width="148" height="20" rx="10" ${f(...STEEL)}/><path d="M88 220V262M112 220V268M137 220V270M163 220V270M188 220V268M212 220V262" stroke="#74808b" stroke-width="10" stroke-linecap="round"/></g>`
+    },
+    tea: {
+      Crumpet: (f) => `<ellipse cx="150" cy="227" rx="130" ry="30" ${f(...CREAM)} stroke="#b7a272" stroke-width="3"/>` +
+        p('M51 152H249V192C249 220 203 235 150 235S51 220 51 192Z', f('#e4ad65', '#bf803e', '#8f5625')) +
+        `<ellipse cx="150" cy="152" rx="99" ry="57" ${f('#ffe1a6', '#edbb73', '#c58a43')}/>` +
+        [[100, 132], [133, 117], [176, 125], [207, 149], [103, 164], [153, 149], [135, 179], [176, 177]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#93602f"/>`).join('')
+    },
+    sewing: {
+      Zip: (f) => `<g transform="rotate(22 150 150)"><rect x="106" y="30" width="88" height="240" rx="8" ${f(...BLUE)}/><path d="M125 47V253M175 47V253" stroke="#dce3ea" stroke-width="3" stroke-dasharray="4 6"/>` +
+        Array.from({ length: 13 }, (_, i) => `<rect x="${i % 2 ? 138 : 145}" y="${70 + i * 14}" width="17" height="9" rx="2.500" ${f(...STEEL)}/>`).join('') +
+        `<path d="M132 54H168L162 92H138Z" ${f(...STEEL)} stroke="#4d5660" stroke-width="3"/><rect x="142" y="76" width="16" height="35" rx="8" fill="none" stroke="#4d5660" stroke-width="5"/></g>`
+    }
+  };
+  const names = { 'kitchen-teapot': 'Plain Teapot', 'tea-teapot': 'Striped Teapot' };
+  const list = (set, kind) => Object.keys(set).map((name) => {
+    const id = kind + '-' + name.toLowerCase().replace(/ /g, '-');
+    return { id, name: names[id] || name, kind, src: pic(set[name]) };
+  });
+  return [...list(fruit, 'fruit'), ...list(flower, 'flower'), ...list(kitchen, 'kitchen'), ...list(garden, 'garden'), ...list(tea, 'tea'), ...list(sewing, 'sewing'),
+    ...Object.entries(extra).flatMap(([kind, set]) => list(set, kind))];
 })();
