@@ -4,13 +4,22 @@ window.PLATES = (function () {
   let uid = 0;
   /* A soft light-to-dark fill, lit from the upper left. */
   function pic(parts) {
-    const defs = [], id = 'p' + uid++;
-    const fill = (a, b, c) => { const k = id + 'g' + defs.length; defs.push(`<radialGradient id="${k}" gradientUnits="objectBoundingBox" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`); return `fill="url(#${k})"`; };
+    const defs = [], gradients = new Map(), id = 'p' + uid++;
+    // Reuse one gradient per palette, even for dozens of petals or berries.
+    const fill = (a, b, c) => {
+      const key = [a, b, c].join(',');
+      if (!gradients.has(key)) {
+        const k = id + 'g' + defs.length;
+        defs.push(`<radialGradient id="${k}" cx=".34" cy=".28" r=".78"><stop stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`);
+        gradients.set(key, `fill="url(#${k})"`);
+      }
+      return gradients.get(key);
+    };
     const body = parts(fill);
-    return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="600" height="600"><defs>${defs.join('')}</defs>${body}</svg>`);
+    return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="600" height="600"><defs>${defs.join('')}</defs><style>[fill^="url"]:not([stroke]){stroke:#30263a;stroke-opacity:.48;stroke-width:3;stroke-linejoin:round}</style>${body}</svg>`);
   }
-  const G1 = ['#9cc46f', '#5e9445', '#3b6b33'];
-  const leaf = (f, x, y, a, s, c) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s || 1})"><path d="M0 0C14 -30 52 -36 84 -8 54 18 16 18 0 0Z" ${f(...(c || G1))}/><path d="M4 -1C28 -8 52 -10 76 -8" stroke="#2f5a2b" stroke-width="2.500" fill="none" opacity=".55"/></g>`;
+  const G1 = ['#a4cb70', '#468551', '#20563d'];
+  const leaf = (f, x, y, a, s, c) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s || 1})"><path d="M0 0C14 -30 52 -36 84 -8 54 18 16 18 0 0Z" ${f(...(c || G1))}/><path d="M4 -1C28 -8 52 -10 76 -8" stroke="#2f5a2b" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".8"/></g>`;
   const stem = (d, w, c) => `<path d="${d}" stroke="${c || '#4d7f3a'}" stroke-width="${w || 9}" fill="none" stroke-linecap="round"/>`;
   const wood = '#7a5433';
   const shine = (x, y, rx, ry, a) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" fill="#fff" opacity=".38"/>`;
@@ -21,18 +30,18 @@ window.PLATES = (function () {
     Apple: (f) => stem('M150 98C150 76 158 58 170 46', 9, wood) + leaf(f, 158, 78, -18, 0.95) +
       `<path d="M150 98C112 72 52 88 48 158 46 218 90 272 128 270 140 269 144 264 150 264S160 269 172 270C210 272 254 218 252 158 248 88 188 72 150 98Z" ${f('#f58a72', '#cf3b35', '#8e1f26')}/>` + `<path d="M118 100Q150 122 182 100" stroke="#7d1b22" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>` + shine(92, 142, 13, 28, 18),
     Banana: (f) => `<path d="M66 60C58 150 110 238 226 240 242 240 250 228 240 218 160 206 112 148 98 58 90 46 70 48 66 60Z" ${f('#ffe98a', '#f0c22e', '#bd8618')}/><path d="M84 62C96 154 146 218 236 230" stroke="#b98717" stroke-width="4" fill="none" opacity=".6"/><path d="M66 60C68 42 66 38 72 30L90 30C90 40 94 48 98 58Z" fill="#7d6326"/><path d="M226 240C242 240 250 228 240 218L230 222Z" fill="#6b5120"/>`,
-    Orange: (f) => `<circle cx="150" cy="160" r="104" ${f('#ffbf62', '#ee8b22', '#b9560f')}/>` + ring(26, (a, i) => { const r = 24 + (i * 37) % 66, t = i * 2.4; return `<circle cx="${(150 + Math.cos(t) * r).toFixed(1)}" cy="${(164 + Math.sin(t) * r).toFixed(1)}" r="2.200" fill="#b25a0e" opacity=".45"/>`; }) + `<path d="M150 74l6-12 6 12 13 2-9 9 2 12-12-6-12 6 2-12-9-9z" fill="#4d7f3a"/>` + leaf(f, 158, 66, -22, 0.8) + shine(100, 118, 14, 24, 36),
+    Orange: (f) => `<circle cx="150" cy="160" r="104" ${f('#ffbf62', '#ee8b22', '#b9560f')}/>` + ring(17, (a, i) => { const r = 24 + (i * 37) % 66, t = i * 2.4; return `<circle cx="${(150 + Math.cos(t) * r).toFixed(1)}" cy="${(164 + Math.sin(t) * r).toFixed(1)}" r="3" fill="#974312" opacity=".6"/>`; }) + `<path d="M150 74l6-12 6 12 13 2-9 9 2 12-12-6-12 6 2-12-9-9z" fill="#4d7f3a"/>` + leaf(f, 158, 66, -22, 0.8) + shine(100, 118, 14, 24, 36),
     Pear: (f) => stem('M152 58C152 44 158 34 166 26', 9, wood) + leaf(f, 156, 50, -10, 0.8) +
       `<path d="M150 54C120 54 116 88 112 116 106 150 64 162 62 212 62 256 104 276 150 276S238 256 238 212C236 162 194 150 188 116 184 88 180 54 150 54Z" ${f('#e4eb92', '#b4c244', '#7a8a26')}/>` + shine(104, 196, 13, 28, 22),
     Strawberry: (f) => `<path d="M150 98C92 70 46 106 56 160 66 214 118 262 150 280 182 262 234 214 244 160 254 106 208 70 150 98Z" ${f('#f7806f', '#d5303a', '#96192a')}/>` +
-      [[98, 132], [140, 128], [184, 130], [218, 142], [80, 164], [118, 168], [160, 164], [200, 172], [98, 200], [138, 204], [178, 206], [120, 234], [158, 240]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="6.500" fill="#fbe08c"/>`).join('') +
+      [[98, 132], [140, 128], [184, 130], [218, 142], [80, 164], [118, 168], [160, 164], [200, 172], [98, 200], [138, 204], [178, 206], [120, 234], [158, 240]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="8" fill="#fff0ab"/>`).join('') +
       `<path d="M150 104C128 116 104 118 86 104 104 98 112 90 118 84 100 82 92 74 88 62 112 60 132 68 146 80L150 48 160 80C172 68 192 60 214 62 208 76 198 82 184 84 190 92 200 100 216 104 196 118 172 116 150 104Z" ${f(...G1)}/>`,
     Cherries: (f) => stem('M96 176C104 120 136 70 178 40M206 190C208 130 200 80 178 40', 7) + leaf(f, 176, 46, 12, 1.05) +
       `<path d="M96 170C62 154 32 182 40 220 48 256 80 268 104 262 138 254 152 222 142 194 134 172 114 166 96 170Z" ${f('#ef6a62', '#b91f35', '#6f0f24')}/><path d="M206 186C172 170 146 196 152 232 160 268 190 280 214 274 246 266 260 236 250 208 242 188 224 182 206 186Z" ${f('#ef6a62', '#b91f35', '#6f0f24')}/>` + shine(72, 200, 8, 15, 28) + shine(182, 214, 8, 15, 28),
     Lemon: (f) => leaf(f, 168, 84, -30, 0.85) + `<path d="M40 176C30 172 30 158 42 156 58 104 104 74 154 76 204 78 244 110 256 152 270 154 272 170 258 176 244 226 200 256 150 254 98 252 56 222 40 176Z" ${f('#fff29a', '#f5d53a', '#c99b16')}/>` + shine(106, 122, 13, 28, 54),
     Grapes: (f) => stem('M150 96C150 72 156 52 170 34', 9, wood) + leaf(f, 160, 72, -14, 1.05) + leaf(f, 142, 78, 196, 0.8) +
       [[90, 118], [130, 112], [172, 112], [212, 118], [110, 152], [151, 150], [193, 152], [130, 188], [172, 188], [151, 224], [151, 260]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="25" ${f('#b98fd0', '#74459a', '#43215f')}/>` + shine(x - 8, y - 9, 4, 7, 40)).join(''),
-    Plum: (f) => stem('M150 80C148 58 152 46 160 34', 9, wood) + leaf(f, 152, 62, -14, 0.95) + `<path d="M150 82C94 64 52 110 54 168 56 226 100 272 150 272S246 226 246 168C246 110 206 64 150 82Z" ${f('#b483bd', '#6d3b86', '#3b1d52')}/><path d="M150 84C132 130 132 210 150 268" stroke="#381a4e" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>` + shine(94, 142, 12, 26, 20),
+    Plum: (f) => stem('M150 80C148 58 152 46 160 34', 9, wood) + leaf(f, 152, 62, -14, 0.95) + `<path d="M150 82C94 64 52 110 54 168 56 226 100 272 150 272S246 226 246 168C246 110 206 64 150 82Z" ${f('#9899df', '#514985', '#30234e')}/><path d="M150 84C132 130 132 210 150 268" stroke="#381a4e" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>` + shine(94, 142, 12, 26, 20),
     Pineapple: (f) => ring(7, (a, i) => `<path d="M0 0C-16 -34 -10 -72 0 -98 10 -72 16 -34 0 0Z" transform="translate(150 116) rotate(${(i - 3) * 22}) scale(${1 - Math.abs(i - 3) * 0.07})" ${f(...G1)}/>`) + `<ellipse cx="150" cy="194" rx="70" ry="90" ${f('#ffdc74', '#e2a02c', '#a5661a')}/><g stroke="#935a17" stroke-width="4" opacity=".6" fill="none"><path d="M88 152L186 274M92 124L212 256M128 108L220 206M170 107L219 160M212 152L114 274M208 124L88 256M172 108L80 206M130 107L81 160"/></g>`
   };
 
@@ -49,7 +58,7 @@ window.PLATES = (function () {
     Sunflower: (f) => stem('M150 170C148 220 152 256 150 292', 12) + leaf(f, 150, 250, -26, 1.05) + leaf(f, 150, 264, 206, 1.05) +
       ring(18, (a) => petal(a, 'M0 -44C-17 -62 -15 -96 0 -114 15 -96 17 -62 0 -44Z', f('#ffe27a', '#f3b622', '#cc7f12'), 150, 122)) + `<circle cx="150" cy="122" r="51" ${f('#8a5a30', '#5b3719', '#33200f')}/>` + ring(28, (a, i) => `<circle cx="150" cy="${122 - 12 - (i % 3) * 13}" r="3" transform="rotate(${a * 5} 150 122)" fill="#c98d3c"/>`),
     Daisy: (f) => stem('M150 160C146 210 154 250 150 292') + leaf(f, 150, 262, -30, 0.8) + leaf(f, 150, 272, 210, 0.8) +
-      ring(16, (a) => petal(a, 'M0 -28C-17 -50 -16 -92 0 -104 16 -92 17 -50 0 -28Z', f('#ffffff', '#f4f1ea', '#c9c6d2') + ' stroke="#b9b5c4" stroke-width="1.500"', 150, 122)) + `<circle cx="150" cy="122" r="34" ${f('#ffe27a', '#f0b822', '#c4820f')}/>`,
+      ring(16, (a) => petal(a, 'M0 -28C-17 -50 -16 -92 0 -104 16 -92 17 -50 0 -28Z', f('#ffffff', '#f4f1ea', '#c9c6d2') + ' stroke="#746e85" stroke-width="3"', 150, 122)) + `<circle cx="150" cy="122" r="34" ${f('#ffe27a', '#f0b822', '#c4820f')}/>`,
     Poppy: (f) => stem('M150 160C156 210 142 250 150 292', 8) + leaf(f, 148, 258, -34, 0.75) +
       `<path d="M150 118C96 110 78 52 118 34 146 24 170 24 190 38 222 60 200 110 150 118Z" ${f('#f2644c', '#cf2c26', '#8f1519')}/><path d="M150 112C116 78 56 82 48 124 44 168 100 188 150 124ZM150 112C184 78 244 82 252 124 256 168 200 188 150 124Z" ${f('#f77b5f', '#dc3a2f', '#a01b1f')}/><path d="M150 116C108 134 92 176 124 194 146 204 166 202 182 192 208 172 192 134 150 116Z" ${f('#fa8a6b', '#e2453a', '#a81f22')}/>` + `<circle cx="150" cy="118" r="25" fill="#29202a"/><circle cx="150" cy="118" r="11" fill="#75915a"/>` + ring(12, (a) => `<circle cx="150" cy="86" r="4" transform="rotate(${a} 150 118)" fill="#29202a"/>`),
     Bluebells: (f) => stem('M128 292C122 200 126 90 196 52', 9) + `<path d="M126 292C92 256 70 206 62 150 96 188 122 240 126 292ZM132 292C168 266 206 238 236 196 192 208 146 246 132 292Z" ${f(...G1)}/>` +
@@ -57,7 +66,7 @@ window.PLATES = (function () {
     Pansy: (f) => stem('M150 190C146 230 154 260 150 292') + leaf(f, 150, 264, -28, 0.85) + leaf(f, 150, 272, 208, 0.85) +
       `<path d="M150 118C96 116 76 50 118 34 146 30 156 66 150 118ZM150 118C204 116 224 50 182 34 154 30 144 66 150 118Z" ${f('#a78add', '#6a45ad', '#3d2374')}/><path d="M150 122C110 84 48 100 56 142 66 178 124 170 150 122ZM150 122C190 84 252 100 244 142 234 178 176 170 150 122Z" ${f('#fff0a2', '#f4cd48', '#cc9320')}/><path d="M150 120C104 138 90 196 128 208 142 212 146 204 150 204S158 212 172 208C210 196 196 138 150 120Z" ${f('#fff0a2', '#f4cd48', '#cc9320')}/><path d="M150 124C134 136 124 156 128 174M150 124V180M150 124C166 136 176 156 172 174M146 122C124 122 104 128 92 138M154 122C176 122 196 128 208 138" stroke="#3a1f5e" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="150" cy="122" r="9" fill="#f08a1d"/>`,
     Lavender: (f) => [[150, 0, 1], [106, -13, 0.92], [194, 13, 0.92]].map(([x, a, s]) => `<g transform="translate(150 292) rotate(${a}) scale(${s})">` + stem('M0 0V-180', 6) + [0, 1, 2, 3, 4, 5, 6].map((k) => `<ellipse cx="-13" cy="${-128 - k * 21}" rx="14" ry="11" transform="rotate(-28 -13 ${-128 - k * 21})" ${f('#c9b2ee', '#8c6bc8', '#583a94')}/><ellipse cx="13" cy="${-128 - k * 21}" rx="14" ry="11" transform="rotate(28 13 ${-128 - k * 21})" ${f('#c9b2ee', '#8c6bc8', '#583a94')}/>`).join('') + `<ellipse cx="0" cy="-272" rx="10" ry="13" ${f('#c9b2ee', '#8c6bc8', '#583a94')}/></g>`).join('') + leaf(f, 150, 288, -58, 0.8) + leaf(f, 150, 288, 238, 0.8),
-    Snowdrop: (f) => stem('M140 292C134 200 128 80 172 56 188 50 198 62 198 84', 8) + `<path d="M138 292C110 240 100 180 104 124 128 176 142 236 138 292ZM144 292C160 250 184 218 214 200 200 244 172 276 144 292Z" ${f(...G1)}/><ellipse cx="198" cy="92" rx="12" ry="15" ${f(...G1)}/>` + `<g stroke="#a9a6b8" stroke-width="2"><path d="M198 104C176 112 170 160 182 186H214C226 160 220 112 198 104Z" ${f('#fff', '#eef3ea', '#c8d4c4')}/><path d="M194 102C160 108 142 150 150 190 178 184 200 146 194 102ZM202 102C236 108 254 150 246 190 218 184 196 146 202 102Z" ${f('#fff', '#f8f7f2', '#cfcddb')}/></g><path d="M186 180Q198 170 210 180" stroke="#5e9445" stroke-width="6" fill="none" stroke-linecap="round"/>`
+    Snowdrop: (f) => stem('M140 292C134 200 128 80 172 56 188 50 198 62 198 84', 8) + `<path d="M138 292C110 240 100 180 104 124 128 176 142 236 138 292ZM144 292C160 250 184 218 214 200 200 244 172 276 144 292Z" ${f(...G1)}/><ellipse cx="198" cy="92" rx="12" ry="15" ${f(...G1)}/>` + `<g stroke="#746e85" stroke-width="3"><path d="M198 104C176 112 170 160 182 186H214C226 160 220 112 198 104Z" ${f('#fff', '#eef3ea', '#c8d4c4')}/><path d="M194 102C160 108 142 150 150 190 178 184 200 146 194 102ZM202 102C236 108 254 150 246 190 218 184 196 146 202 102Z" ${f('#fff', '#f8f7f2', '#cfcddb')}/></g><path d="M186 180Q198 170 210 180" stroke="#5e9445" stroke-width="6" fill="none" stroke-linecap="round"/>`
   };
   /* Household things */
   const STEEL = ['#eef2f5', '#b4bfc8', '#74808b'], WOOD = ['#ecc48c', '#c48f4f', '#8a5a2b'], CLAY = ['#e79a6d', '#c4683c', '#8b4022'], CREAM = ['#fffdf3', '#f1e6c9', '#cdb98d'], BLUE = ['#8fb9e0', '#3f77b3', '#234c7c'], RED = ['#f08a78', '#c93f3a', '#8a2026'], GREEN = ['#8cc09a', '#3f8461', '#205040'];

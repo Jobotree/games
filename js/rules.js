@@ -267,7 +267,7 @@ window.RULES = (function () {
       const want = [0, 0, 0, 0, 0]; kinds.forEach((k) => { want[k] = each; });
       return { want, moves: MOVES[Math.min(n, MOVES.length) - 1] };
     }
-    const MOVES = [17, 18, 18, 19, 19, 20, 21, 22, 22, 22, 22, 23, 24, 25];
+    const MOVES = [17, 18, 18, 19, 19, 19, 20, 21, 21, 21, 21, 22, 22, 23];
     return { N, KINDS, MOVES, kind, gold, runs, swap, beside, moves, burst, fall, board, best, level };
   })();
 
@@ -585,7 +585,46 @@ window.RULES = (function () {
       return out;
     }
     const solved = (dirs) => dirs.every((d) => d === 0);
-    return { SPEC, spec, level, turn, solved };
+    /* How many times (0-3) to tap each tile to line every arrow up, taking the
+       direction that needs fewest taps; null if it cannot be done. The sums are
+       mod 4: settle what the odd numbers can, then halve what is left. */
+    function solve(dirs, cols, rows) {
+      const N = cols * rows, hits = Array.from({ length: N }, (_, i) => turn(new Array(N).fill(0), cols, rows, i));
+      let best = null, fewest = Infinity;
+      for (let aim = 0; aim < 4; aim++) {
+        const m = dirs.map((d, r) => [...hits.map((h) => h[r]), (aim - d + 4) % 4]);
+        const pivot = new Array(N).fill(-1), used = new Array(N).fill(false), x = new Array(N).fill(0);
+        for (let found = true; found;) {
+          found = false;
+          for (let c = 0; c < N; c++) {
+            if (pivot[c] >= 0) continue;
+            const r = m.findIndex((row, k) => !used[k] && row[c] % 2);
+            if (r < 0) continue;
+            const inv = m[r][c]; /* 1 and 3 are their own inverses */
+            m[r] = m[r].map((v) => (v * inv) % 4);
+            m.forEach((row, k) => { const f = row[c]; if (k !== r && f) m[k] = row.map((v, j) => (v + (4 - f) * m[r][j]) % 4); });
+            pivot[c] = r; used[r] = true; found = true;
+          }
+        }
+        const rest = m.filter((_, k) => !used[k]);
+        if (rest.some((row) => row[N] % 2)) continue;
+        const half = rest.map((row) => row.map((v) => v >> 1)), lead = [];
+        for (let c = 0; c < N; c++) {
+          const at = lead.length, r = half.findIndex((row, k) => k >= at && row[c]);
+          if (r < 0) continue;
+          [half[at], half[r]] = [half[r], half[at]];
+          half.forEach((row, k) => { if (k !== at && row[c]) half[k] = row.map((v, j) => v ^ half[at][j]); });
+          lead.push(c);
+        }
+        if (half.some((row, k) => k >= lead.length && row[N])) continue;
+        lead.forEach((c, k) => { x[c] = half[k][N]; });
+        pivot.forEach((r, c) => { if (r >= 0) x[c] = x.reduce((v, t, j) => (pivot[j] < 0 ? (v + (4 - m[r][j]) * t) % 4 : v), m[r][N]); });
+        const taps = x.reduce((a, b) => a + b, 0);
+        if (taps < fewest) { best = x; fewest = taps; }
+      }
+      return best;
+    }
+    return { SPEC, spec, level, turn, solved, solve };
   })();
 
   /* ---------- Memory Match ----------

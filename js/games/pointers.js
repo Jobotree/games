@@ -25,18 +25,21 @@ G.games.push({
         G.onTap(c, () => tap(i)); grid.append(c); cells.push(c);
       }
     }
+    /* taps still needed on each tile, worked out when a hint is first wanted */
+    let plan = null;
     const uniform = () => s.dirs.every((d) => d === s.dirs[0]);
     function tap(i) {
       s.past.push(s.dirs.slice()); if (s.past.length > 40) s.past.shift();
       s.dirs = R.turn(s.dirs, s.cols, s.rows, i);
+      if (plan) plan[i] = (plan[i] + 3) % 4;
       G.sound.tap(); paint(); save();
       if (uniform()) { G.sound.good(); win(); } else G.say(SAY);
     }
     function undo() {
       if (!s.past.length) { G.sound.no(); G.say('Tap an arrow to turn it.'); return; }
-      s.dirs = s.past.pop(); G.sound.tap(); paint(); save(); G.say(SAY);
+      s.dirs = s.past.pop(); plan = null; G.sound.tap(); paint(); save(); G.say(SAY);
     }
-    function fresh() { const L = R.level(s.lv); s.cols = L.cols; s.rows = L.rows; s.dirs = L.dirs; s.past = []; s.hints = 0; G.store.del('play.pointers'); build(); paint(); save(); G.say(SAY); }
+    function fresh() { const L = R.level(s.lv); s.cols = L.cols; s.rows = L.rows; s.dirs = L.dirs; s.past = []; s.hints = 0; plan = null; G.store.del('play.pointers'); build(); paint(); save(); G.say(SAY); }
     function paint() {
       cells.forEach((c, i) => {
         c.firstElementChild.style.transform = `rotate(${s.dirs[i] * 90}deg)`;
@@ -54,8 +57,8 @@ G.games.push({
     });
     paint(); G.say(SAY); G.pause(300);
     G.hint.set(() => {
-      const counts = [0, 0, 0, 0]; s.dirs.forEach((d) => counts[d]++);
-      const major = counts.indexOf(Math.max(...counts)), i = s.dirs.findIndex((d) => d !== major);
+      if (!plan) plan = R.solve(s.dirs, s.cols, s.rows);
+      const i = plan ? plan.findIndex((t) => t) : -1;
       return i < 0 ? null : cells[i];
     }, true);
   }

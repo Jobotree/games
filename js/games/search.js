@@ -18,7 +18,7 @@ G.games.push({
       const month = new Date().getMonth(), ids = WORD_LISTS.map((_, i) => i).filter((i) => WORD_LISTS[i].name !== 'Christmas' || month === 11);
       const theme = G.deal('search', ids, 1)[0];
       let words, cells = null;
-      while (!cells) { words = G.shuffle(WORD_LISTS[theme].list.filter((w) => w.length <= n && w.length > 2)).slice(0, many).filter((w, _, all) => !all.some((o) => o !== w && o.includes(w))); cells = W.make(words, n, dirs); }
+      while (!cells) { words = G.shuffle(WORD_LISTS[theme].list.filter((w) => w.length <= n && w.length > 2)).reduce((got, w) => (got.length < many && !got.some((o) => o.includes(w) || w.includes(o)) ? got.concat(w) : got), []); cells = W.make(words, n, dirs); }
       s = { theme, n, cells, words, got: [], at: {} };
     }
     const n = s.n;
@@ -35,7 +35,7 @@ G.games.push({
       G.onDrag(b, { move: (dx, dy, x, y) => trace(live, i, snap(i, x, y)), cancel: () => trace(live, first, first), end: (x, y) => { if (over) return true; const j = snap(i, x, y); trace(live, first, first); if (j === i) return false; mark(-1); check(i, j, true); return true; } });
       return b;
     });
-    G.table(stage, board, panel, [250, innerWidth < 700 ? 194 : s.words.length > 10 ? 246 : 215], (w, h) => {
+    G.table(stage, board, panel, [s.words.length > 10 ? 280 : 250, innerWidth < 700 ? 194 : s.words.length > 10 ? 246 : 215], (w, h) => {
       size = Math.floor(Math.min(w - 8, h - 8) / n); board.style.width = board.style.height = size * n + 'px'; board.style.setProperty('--cell', size + 'px');
     });
     /* The straight line nearest to the finger. */

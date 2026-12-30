@@ -129,7 +129,7 @@ window.G = (function () {
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('dragstart', (e) => e.preventDefault());
 
-  /* ---------- sound: quiet, soft-edged, made on the device ---------- */
+  /* ---------- sound: warm, soft-edged, made on the device ---------- */
   const sound = (function () {
     let ac, out;
     function wake() {
@@ -139,7 +139,7 @@ window.G = (function () {
           if (!AC) return;
           if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) { /* older iPadOS */ } }
           ac = new AC();
-          const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 3200;
+          const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 2600; soft.Q.value = 0; /* no peak at the edge */
           const lim = ac.createDynamicsCompressor();
           out = ac.createGain(); out.gain.value = 0.5;
           out.connect(soft); soft.connect(lim); lim.connect(ac.destination);
@@ -147,28 +147,40 @@ window.G = (function () {
         if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
       } catch (e) { /* silent is fine */ }
     }
+    /* The parts of one note: [pitch, loudness, shape, cents sharp, share of the length].
+       A rounded body, a twin very slightly sharp for warmth, and a faint octave
+       that fades first, a little like a soft chime. */
+    const VOICE = [[1, 0.75, 'triangle', 0, 1], [1, 0.3, 'sine', 4, 0.9], [2, 0.14, 'sine', 0, 0.5]];
     function note(midi, len, vol, delay) {
       if (!ac) return;
       try {
         const t = ac.currentTime + (delay || 0) + 0.005, f = 440 * Math.pow(2, (midi - 69) / 12);
         len = len || 1; vol = vol || 0.3;
-        [[1, 1, 'triangle'], [2, 0.28, 'sine'], [4, 0.07, 'sine']].forEach(([m, v, type], i) => {
-          const o = ac.createOscillator(), g = ac.createGain();
-          o.type = type; o.frequency.value = f * m;
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(vol * v, t + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + len / (1 + i * 0.6));
-          o.connect(g); g.connect(out); o.start(t); o.stop(t + len + 0.05);
+        const rise = Math.min(0.025, len / 6); /* eased in, so no click or jab */
+        VOICE.forEach(([m, v, type, cents, share]) => {
+          const o = ac.createOscillator(), g = ac.createGain(), end = t + len * share;
+          o.type = type; o.frequency.value = f * m; o.detune.value = cents;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(vol * v, t + rise);
+          g.gain.exponentialRampToValueAtTime(0.0001, end);
+          g.gain.linearRampToValueAtTime(0, end + 0.03);
+          o.connect(g); g.connect(out); o.start(t); o.stop(end + 0.05);
         });
       } catch (e) { /* silent is fine */ }
     }
     return {
       wake, note,
-      tap() { note(72, 0.35, 0.14); },
-      good() { note(72, 0.8, 0.2); note(79, 1.1, 0.18, 0.11); },
-      no() { note(55, 0.3, 0.13); note(52, 0.45, 0.13, 0.12); },
-      win() { [60, 64, 67, 72, 67, 72, 76, 79, 84].forEach((n, i) => note(n, i > 6 ? 2.2 : 0.7, 0.19, i * 0.11)); [48, 55, 64].forEach((n) => note(n, 2.4, 0.13, 0.9)); },
-      done() { [60, 64, 67, 72].forEach((n, i) => note(n, 1.8, 0.17, i * 0.14)); }
+      tap() { note(72, 0.3, 0.13); },
+      /* C, E, G: a small rising chime. */
+      good() { [72, 76, 79].forEach((n, i) => note(n, 0.8 + i * 0.2, 0.16 - i * 0.015, i * 0.1)); },
+      /* A gentle step down, not a buzzer. High enough for the iPad's speaker. */
+      no() { note(64, 0.4, 0.12); note(62, 0.6, 0.11, 0.16); },
+      /* An unhurried climb that comes to rest on a full chord. */
+      win() {
+        [60, 64, 67, 72, 76].forEach((n, i) => note(n, 1.1, 0.16, i * 0.16));
+        [60, 67, 72, 76, 79].forEach((n) => note(n, 2.4, 0.09, 0.84));
+      },
+      done() { [60, 67, 72, 76].forEach((n, i) => note(n, 1.8, 0.14, i * 0.18)); }
     };
   })();
 

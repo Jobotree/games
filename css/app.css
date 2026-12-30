@@ -16,7 +16,8 @@
   --blue: #2d68ad;
   --amber: #c9781a;
   --rose: #b03a4e;
-  --shade: 0 2px 0 rgba(42, 40, 51, .10), 0 10px 26px rgba(42, 40, 51, .12);
+  --shade: 0 2px 0 rgba(57, 45, 29, .09), 0 6px 16px rgba(57, 45, 29, .09);
+  --card: 0 0 0 1px var(--line), var(--shade);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -66,17 +67,22 @@ svg, img { display: block; pointer-events: none; }
 #stage.home { display: flex; flex-direction: column; }
 .home h1 { margin: 0 0 18px; font-size: 40px; line-height: 1.15; text-align: center; }
 .tiles { flex: 1; min-height: 0; display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; }
-.tiles.is-many { grid-template-columns: repeat(4, 1fr); gap: 20px; }
-.tile { background: var(--paper); border-radius: 22px; box-shadow: 0 0 0 2px var(--line), var(--shade); overflow: hidden; display: flex; flex-direction: column; transition: transform .12s; min-height: 0; min-width: 0; }
+.tiles.is-many { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: clamp(14px, 2.2vh, 22px); }
+.tile { background: var(--paper); border-radius: 22px; box-shadow: var(--card); overflow: hidden; display: flex; flex-direction: column; transition: transform .15s ease-out, box-shadow .15s; min-height: 0; min-width: 0; }
+.tile.is-down { box-shadow: 0 0 0 3px var(--green); }
+.tile.is-down .tile-name { background: var(--gold-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover:not(.is-down) { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--green), var(--shade); }
+  .btn-quiet:hover { background: #eef4eb; }
+}
 .tile-art { flex: 1; min-height: 0; width: 100%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .tile-art > svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 .tile.patience .tile-art > svg { overflow: visible; }
 .home h1 span { display: inline-block; }
-.turn { align-self: center; margin-top: 18px; padding: 0 34px; min-height: 66px; flex: none; }
-.tile-name { width: 100%; padding: 13px 8px 15px; font-weight: 700; font-size: 29px; line-height: 1.15; background: var(--paper); }
+.tile-name { width: 100%; flex: none; display: flex; align-items: center; justify-content: center; height: 2em; padding: 0 4px; font-weight: 700; font-size: 29px; line-height: 1.08; background: var(--paper); border-top: 1px solid var(--line); transition: background-color .15s; }
 .tile:is(.screws, .connect, .pointers, .memory) .tile-art { background: #fbf6ea; }
 @media (orientation: landscape) and (min-width: 701px) {
-  .tiles.is-many .tile-name { font-size: clamp(21px, 2.55vw, 29px); }
+  .tiles.is-many .tile-name { font-size: clamp(19px, 2.55vw, 29px); }
 }
 .tile.sayings .tile-art { background: var(--green); color: #fff; font-size: 33px; line-height: 1.25; font-weight: 700; padding: 0 18px; }
 .tile.sayings .tile-art u { text-decoration-color: #f2c14e; text-decoration-thickness: 4px; text-underline-offset: 7px; }
@@ -186,7 +192,15 @@ svg, img { display: block; pointer-events: none; }
 .table { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; width: 100%; height: 100%; }
 .table.is-side { flex-direction: row; gap: 22px; }
 .panel { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; }
-.is-side > .panel { flex-direction: column; flex-wrap: nowrap; gap: 16px; flex: none; align-self: center; background: var(--paper); border-radius: 22px; box-shadow: 0 0 0 2px var(--line), var(--shade); padding: 16px 18px; }
+.is-side > .panel { flex-direction: column; flex-wrap: nowrap; gap: 16px; flex: none; align-self: center; background: var(--paper); border-radius: 22px; box-shadow: var(--card); padding: 16px 18px; }
+/* Keep the frame outside the measured playing surface and hit areas. */
+.table:not(.is-side) > .panel, .memory-grid, .pointers-grid, .tile-board {
+  background: var(--paper); border-radius: 16px;
+  box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--line), var(--shade);
+}
+.table > .frame:not(.sudoku), .table .connect-grid {
+  box-shadow: 0 0 0 1px var(--line), 0 0 0 5px var(--paper), 0 0 0 6px var(--line), var(--shade);
+}
 .panel p, .panel ul { margin: 0; padding: 0; list-style: none; text-align: center; }
 .panel .level { font-weight: 700; font-size: 32px; line-height: 1.15; color: var(--green); }
 .panel .label { font-size: 26px; line-height: 1; }
@@ -302,8 +316,8 @@ svg, img { display: block; pointer-events: none; }
 .letter.is-hint { position: relative; border-radius: 50%; box-shadow: inset 0 0 0 6px var(--gold-dark) !important; background: var(--gold-soft); }
 .word-panel ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; width: 100%; font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: .03em; }
 .table:not(.is-side) > .word-panel ul { order: 3; }
-.is-side > .word-panel ul { flex-direction: column; flex-wrap: nowrap; }
-.is-side > .word-panel.is-long { gap: 12px; } .is-side > .word-panel.is-long ul { font-size: 27px; line-height: 1.2; }
+.is-side > .word-panel ul { flex-direction: column; flex-wrap: nowrap; overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+.is-side > .word-panel { max-height: 100%; } .is-side > .word-panel.is-long { gap: 10px; } .is-side > .word-panel.is-long ul { font-size: 25px; line-height: 1.25; gap: 8px 0; }
 .word-panel li.is-got { color: #55776e; text-decoration: line-through; text-decoration-thickness: 3px; font-weight: 400; }
 
 /* ---------- quiz ---------- */
@@ -526,17 +540,30 @@ svg, img { display: block; pointer-events: none; }
   .choice { min-width: 0; width: 100%; min-height: 90px; font-size: 28px; } .choices { gap: 16px; } .saying { font-size: 30px; }
   .words { font-size: 28px; } .chimes { gap: 4px; } .sampler { font-size: 18px; padding: 24px 22px; } .side-name { font-size: 25px; } .plate figcaption { font-size: 30px; }
   .answers { grid-template-columns: 1fr; } .answer { min-height: 72px; } .quiz-page h2 { font-size: 27px; } .quiz-foot .go { min-width: 220px; font-size: 24px; } .tile.quiz .tile-art { font-size: 19px; }
-  .tool { min-width: 78px; } .tools { gap: 8px; } .turn { min-height: 60px; margin-top: 12px; } .dots { gap: 9px; } .score b { font-size: 110px; } .score { font-size: 34px; } .best { font-size: 26px; }
+  .tool { min-width: 78px; } .tools { gap: 8px; } .dots { gap: 9px; } .score b { font-size: 110px; } .score { font-size: 34px; } .best { font-size: 26px; }
   .tile-name { font-size: 19px; } .tile.sayings .tile-art { font-size: 22px; padding: 0 8px; } .home h1 { font-size: 26px; } .tray { gap: 10px; }
 }
 /* Upright, three across keeps the pictures for the twelve main games large enough to see. */
 @media (orientation: portrait) and (min-width: 500px) {
   .tiles.is-many { grid-template-columns: repeat(3, 1fr); }
-  .tiles.is-many .tile-name { padding: 9px 6px 11px; font-size: clamp(19px, 3.2vw, 29px); text-wrap: balance; }
+  .tiles.is-many .tile-name { font-size: clamp(18px, 3.2vw, 29px); text-wrap: balance; }
 }
-@media (orientation: portrait) and (min-width: 500px) and (max-width: 700px) { .tiles.is-many .tile.quiz .tile-art { font-size: 16px; } }
+@media (max-width: 700px) {
+  .tile { border-radius: 16px; }
+  .tiles.is-many .tile-name { height: 2.45em; padding: 0 3px; }
+  .tiles.is-many .tile.quiz .tile-art { font-size: 18px; padding: 0 6px; line-height: 1.12; }
+}
 /* In split screen, long picture names take a second line rather than being cut off. */
 @media (max-width: 700px) { .picture span { white-space: normal; text-wrap: balance; } }
+/* A quiet colour change keeps the next action visible after a win. */
+.confetti { display: none; }
+#next:not(.is-off) { animation: welcome-next 1.1s ease-out; }
+@keyframes welcome-next { 35% { box-shadow: 0 0 0 6px var(--gold-soft), var(--shade); } }
+.mem-card.is-up:not(.is-matched) .mem-pic { animation: reveal-face .22s ease-out; }
+@keyframes reveal-face { from { transform: perspective(450px) rotateY(48deg); } }
+.screw-cell.is-filled, .connect-cell.is-linked .cdot { animation: land .22s ease-out; }
+@keyframes land { from { transform: scale(.92); } }
 @media (prefers-reduced-motion: reduce) {
+  .tile:hover:not(.is-down), .is-down { transform: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }

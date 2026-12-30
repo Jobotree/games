@@ -69,25 +69,6 @@
       const t = (x, y, id) => `<rect x="${x + 5}" y="${y + 7}" width="78" height="98" rx="10" fill="#b99a63"/><rect x="${x}" y="${y}" width="78" height="98" rx="10" fill="#fffdf8" stroke="#8a7448" stroke-width="2"/>${pic(id, x + 6, y + 16, 66)}`;
       return `<svg viewBox="0 0 400 225">${t(36, 14, 'flower-rose')}${t(118, 14, 'fruit-cherries')}${t(200, 14, 'flower-daffodil')}${t(282, 14, 'flower-rose')}${t(77, 114, 'fruit-grapes')}${t(159, 114, 'flower-daffodil')}${t(241, 114, 'fruit-cherries')}</svg>`;
     },
-    bubbles() {
-      const kinds = [['--blue', 'star'], ['--amber', 'leaf'], ['--rose', 'flower']], order = [0, 0, 1, 2, 2, 1, 1, 2, 0, 0];
-      return `<svg viewBox="-35 -20 570 240">` + order.map((k, i) =>
-        `<g transform="translate(${(i % 5) * 100} ${Math.floor(i / 5) * 100})"><circle cx="50" cy="50" r="44" style="fill:var(${kinds[k][0]})"/><ellipse cx="38" cy="24" rx="17" ry="8" transform="rotate(-24 38 24)" fill="#fff" opacity=".34"/><g fill="#fff">${G.drawings.symbols[kinds[k][1]]}</g></g>`).join('') + '</svg>';
-    },
-    sayings: () => '<span>Every cloud has a <u>silver lining</u></span>',
-    puzzle() {
-      const cut = 'M133 -5V88C133 96 128 100 121 98 104 92 98 122 121 120 128 118 133 122 133 130V230M267 -5V60C267 68 272 72 279 70 296 64 302 94 279 92 272 90 267 94 267 102V230M-5 112H48C56 112 60 107 58 100 52 83 82 77 80 100 78 107 82 112 90 112H182C190 112 194 117 192 124 186 141 216 147 214 124 212 117 216 112 224 112H410';
-      return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice"><image href="assets/art/haywain.jpg" x="0" y="-40" width="400" height="300" preserveAspectRatio="xMidYMid slice"/><path d="${cut}" fill="none" stroke="#fff" stroke-width="5"/></svg>`;
-    },
-    sort() {
-      const at = (id, x) => `<image href="${G.plates.find((p) => p.id === id).src}" x="${x}" y="10" width="180" height="180"/>`;
-      return `<svg viewBox="0 0 400 200">${at('fruit-pear', 15)}${at('kitchen-teapot', 205)}</svg>`;
-    },
-    paint() {
-      const c = ['#dcebf5', '#f4cf5e', '#eba3b0', '#8d74b5', '#eba3b0', '#8d74b5', '#eba3b0', '#8d74b5', '#eba3b0', '#8d74b5', '#c8453f', '#6fa565', '#c8453f', '#6fa565', '#c8453f', '#6fa565', '#c8453f', '#6fa565', '#e8924a'];
-      return `<svg viewBox="0 100 800 400" preserveAspectRatio="xMidYMid slice"><g class="areas">${G.drawings.pictures[5].areas.map((a, i) => a.replace('/>', ` fill="${c[i]}"/>`)).join('')}</g></svg>`;
-    },
-    tunes: () => `<svg viewBox="0 0 400 200">` + [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${32 + i * 58}" y="${18 + i * 7}" width="44" height="${164 - i * 14}" rx="9" fill="${i === 3 ? '#f0bd42' : '#94b3ab'}" stroke="${i === 3 ? '#8a5f05' : '#55776e'}" stroke-width="3"/>`).join('') + '</svg>',
     screws() {
       const plate = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}"/><circle cx="${x + w / 2}" cy="${y + 11}" r="4.5" fill="#fffdf8" opacity=".7"/>`;
       let o = '<rect x="0" y="0" width="400" height="225" fill="#fbf6ea"/>';
@@ -121,23 +102,18 @@
     }
   };
 
-  /* Two pages: the main games, and the quieter ones. She stays on the page
-     she was using until she changes it. */
-  let quiet = false;
+  /* One calm page with every game on it. */
   G.drawHome = function (stage) {
     stage.className = 'home';
     const h = new Date().getHours();
-    const title = G.el('h1');
-    title.innerHTML = quiet ? '<span>Quieter games</span>' : `<span>Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}.</span> <span>Choose a game.</span>`;
-    const tiles = G.el('div', 'tiles' + (quiet ? '' : ' is-many'));
-    G.games.filter((g) => !!g.quiet === quiet).forEach((game) => {
+    const title = G.el('h1', '', `<span>Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}.</span> <span>Choose a game.</span>`);
+    const tiles = G.el('div', 'tiles is-many');
+    G.games.forEach((game) => {
       const t = G.el('button', 'tile ' + game.id, `<span class="tile-art" aria-hidden="true">${art[game.id]()}</span><span class="tile-name">${game.name}</span>`);
       G.onTap(t, () => { G.sound.tap(); G.open(game); });
       tiles.append(t);
     });
-    const turn = G.el('button', 'btn btn-quiet turn', quiet ? 'Back to main games' : 'Quieter games');
-    G.onTap(turn, () => { G.sound.tap(); quiet = !quiet; G.home(); });
-    stage.append(title, tiles, turn);
+    stage.append(title, tiles);
   };
   G.onTap(G.$('#home'), () => { G.sound.tap(); G.home(); });
   G.home();

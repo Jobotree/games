@@ -1,12 +1,12 @@
 /* Keeps the whole app on the iPad so it opens with no internet.
    VERSION is set by `npm run stamp`; run that after changing any file. */
-const VERSION = 'ipad-games-8cfc20939d';
+const VERSION = 'ipad-games-fb39980521';
 /* Named after this folder too, so another app on the same website is left alone. */
 const OWN = 'ipad-games ' + new URL('./', self.location).pathname + ' ', CACHE = OWN + VERSION;
 const ART = ['haywain', 'poppies', 'sunflowers', 'bridge', 'adresse', 'regatta', 'parasol', 'boating', 'blossom', 'bedroom', 'cliffs', 'planes', 'antibes', 'roses', 'seine', 'hunters', 'venice', 'starry', 'derby', 'moulin', 'jatte', 'montmartre', 'ramsgate', 'wivenhoe'];
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/content.js', 'js/quiz.js', 'js/rules.js', 'js/drawings.js', 'js/plates.js', 'js/core.js', 'js/main.js',
-  ...['sudoku', 'jigsaw', 'patience', 'fruit', 'search', 'quiz', 'draughts', 'pairs', 'screws', 'connect', 'pointers', 'memory', 'bubbles', 'sayings', 'puzzle', 'sort', 'paint', 'tunes'].map((n) => `js/games/${n}.js`),
+  ...['sudoku', 'jigsaw', 'patience', 'fruit', 'search', 'quiz', 'draughts', 'pairs', 'screws', 'connect', 'pointers', 'memory'].map((n) => `js/games/${n}.js`),
   'assets/fonts/atkinson-400.woff2', 'assets/fonts/atkinson-700.woff2',
   'assets/icons/icon-180.png', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   ...ART.map((n) => `assets/art/${n}.jpg`)];

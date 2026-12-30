@@ -1,16 +1,20 @@
 /* Line drawings: the pointing hand, bubble symbols and the colouring pictures. */
 window.DRAWINGS = (function () {
   'use strict';
-  const hand = '<svg viewBox="0 0 80 96"><path d="M30 8c5 0 8 4 8 8v26l22 5c8 2 12 8 11 16l-3 18c-1 6-6 11-13 11H38c-5 0-9-2-12-6L9 63c-3-4-2-8 1-10s7-2 10 1l2 3V16c0-4 3-8 8-8z" fill="#fffdf8" stroke="#2a2833" stroke-width="4" stroke-linejoin="round"/></svg>';
+  const hand = '<svg viewBox="0 0 80 96"><path d="M30 8c5 0 8 4 8 8v26l22 5c8 2 12 8 11 16l-3 18c-1 6-6 11-13 11H38c-5 0-9-2-12-6L9 63c-3-4-2-8 1-10s7-2 10 1l2 3V16c0-4 3-8 8-8z" fill="#fffdf8" stroke="#2a2833" stroke-width="4" stroke-linejoin="round"/><path d="M38 42v11m11-8v11m11-8v10" stroke="#2a2833" stroke-width="3.5" stroke-linecap="round"/></svg>';
 
   /* Every bubble colour also has its own symbol, so colour is never the only clue. */
+  const repeatAround = (count, shape) => Array.from({ length: count }, (_, i) =>
+    `<g transform="rotate(${i * 360 / count} 50 50)">${shape}</g>`).join('');
   const symbols = {
-    flower: [0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="50" cy="31" rx="9.500" ry="14" transform="rotate(${a} 50 50)"/>`).join('') + '<circle cx="50" cy="50" r="7" fill="#b03a4e"/>',
-    star: '<path d="M50 20l8.800 19.500 21.200 2.300-15.900 14.200 4.500 20.900L50 66.200 31.400 76.900l4.500-20.900L20 41.800l21.200-2.300z"/>',
-    leaf: '<path d="M27 73C19 41 41 23 76 24 78 59 60 81 33 71l24-29-30 31z"/>',
-    moon: '<path d="M60 22a30 30 0 1 0 17 43A25 25 0 0 1 60 22z"/>',
-    sun: '<circle cx="50" cy="50" r="15"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="46.500" y="13" width="7" height="15" rx="3.500" transform="rotate(${a} 50 50)"/>`).join(''),
-    heart: '<path d="M50 88C31 71 13 56 13 37 13 23 23 15 33 15 41 15 47 19 50 26 53 19 59 15 67 15 77 15 87 23 87 37 87 56 69 71 50 88Z"/>'
+    flower: repeatAround(6, '<ellipse cx="50" cy="27" rx="10" ry="13"/>') +
+      '<circle cx="50" cy="50" r="6"/>',
+    star: '<path d="M48 17Q50 13 52 17L61 37 83 39Q87 40 84 43L67 58 72 80Q73 84 69 82L50 70 31 82Q27 84 28 80L33 58 16 43Q13 40 17 39L39 37Z"/>',
+    leaf: '<path d="M24 69C12 35 44 19 81 19 81 57 65 83 34 76L65 35 22 83Q18 85 16 80Z"/>',
+    moon: '<path d="M61 17A34 34 0 1 0 83 61A28 28 0 0 1 61 17Z"/>',
+    sun: '<circle cx="50" cy="50" r="17"/>' +
+      repeatAround(8, '<rect x="46" y="12" width="8" height="15" rx="4"/>'),
+    heart: '<path d="M50 86C40 77 14 59 14 38 14 15 39 10 50 30 61 10 86 15 86 38 86 59 60 77 50 86Z"/>'
   };
 
   /* Spades, hearts, clubs, diamonds. */
